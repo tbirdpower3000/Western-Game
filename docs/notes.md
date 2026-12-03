@@ -104,3 +104,15 @@ all eight legs (its crash goal now 14 m from the middle: the crater's deep middl
 proven by a break (paused). Known: the aliens are darker and meaner but the model underneath is still round-headed; from
 the town edge the wreck reads by its raised tail and smoke. Desktop browser only; not tried on a phone or a graphics card.
 Grade: 92% (asked 20, safe 20, smooth 7.5, body 10, owner 10, clear 10, house 10; smooth halved: about a million triangles and no graphics-card measurement)
+
+## Checks that wait for the game, not the clock (3 Dec 2026)
+
+GitHub's first run in this repository failed five checks that pass here. The game was not at fault: the checks waited a
+fixed time, and GitHub's machine draws far more slowly. Now each waits until the thing has happened. Gun: the kick
+and the crosshair settle before they are read, the target shots wait for the shot to land, and the spin after
+holstering is counted after every update, not on a 15 ms timer. Townsfolk: up to 10 s for the push out of a person.
+Story: Play is confirmed started and three pictures drawn before the objective line and the title are read. Walk:
+the camera is held where the check points it during the walk, and any turn GitHub's machine gives it is reported, so
+the next run shows the cause. No change to the game itself, so no new version. Checks here: weapon 33/33 (was 32),
+npcs PASS, story PASS, run-tests 11/11. Not proven by a break (paused).
+Grade: 90% (asked 20, safe 20, smooth 10, body 10, owner 10, clear 10, house 10, less: the walk's cause not yet found)

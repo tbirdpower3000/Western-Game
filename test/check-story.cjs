@@ -16,7 +16,7 @@ const OBJ = { 1: 'Ask around the saloon about Eliza.', 2: 'Read the notice at th
     p.on('response', (r) => { if (r.status() >= 400 && !/\/models\/people\//.test(r.url())) errs.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
     await p.addInitScript(init); await p.goto('http://127.0.0.1:' + server.address().port + '/' + url, { waitUntil: 'load' }); await ready(p); return p; };
   const ready = async (p) => { await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 300000 }); await p.evaluate(() => window.__frontier.featuresReady);
-    await p.click('#play').catch(() => {}); await p.evaluate(() => { window.__frontier.auto = false; document.getElementById('hint').hidden = true; }); };
+    await p.click('#play', { timeout: 120000 }).catch(() => p.evaluate(() => document.getElementById('play').click())); await p.waitForFunction(() => window.__frontier.S.on, null, { timeout: 60000 }); await p.evaluate(() => { window.__frontier.auto = false; document.getElementById('hint').hidden = true; }); };
   /* (the first load starts from no saved story; a reload keeps what was saved) */
   let p = await open('?only=town,npcs,crash,story', () => { try { if (!sessionStorage.getItem('chk')) { localStorage.clear(); sessionStorage.setItem('chk', '1'); } localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
   const ev = (f, a) => p.evaluate(f, a);
@@ -33,6 +33,7 @@ const OBJ = { 1: 'Ask around the saloon about Eliza.', 2: 'Read the notice at th
   const s0 = await ev(() => { const F = window.__frontier, S = F.world.story; return { err: F.featureErrors.story || null, has: F.feats.some((f) => f.name === 'story'), step: S && S.step, api: S && [typeof S.set, typeof S.talk].join(), errs: F.featureErrors }; });
   ok('the feature loads with no error; world.story { step 1, set(n), talk(id) }', s0.has && !s0.err && s0.step === 1 && s0.api === 'function,function', JSON.stringify(s0));
   await ev(() => window.__frontier.world.npcs.ready);
+  await frames(3); /* (the line and the title appear on the first update after Play: a slow machine may not have drawn it yet) */
   let u = await UI();
   const objSize = await ev(() => parseFloat(getComputedStyle(document.getElementById('cc-obj')).fontSize));
   ok('the objective line is at the top centre, 16 px or more, with step 1\'s words', u.obj === OBJ[1] && u.rects.obj && u.rects.obj[1] < 40 && Math.abs((u.rects.obj[0] + u.rects.obj[2]) / 2 - u.W / 2) < 4 && objSize >= 16, JSON.stringify([u.obj, u.rects.obj, objSize]));

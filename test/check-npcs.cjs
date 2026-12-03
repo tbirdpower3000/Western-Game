@@ -67,7 +67,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   ok('the barman idles (Idle_Loop) and now and then talks (Idle_Talking_Loop)', bm.seen.includes('Idle_Loop') && bm.seen.includes('Idle_Talking_Loop'), JSON.stringify(bm.seen));
   // collision: the player cannot stand inside anyone
   const col = await ev(async () => { const F = window.__frontier, P = F.player, out = [];
-    for (const q of F.world.npcs.list.filter((x) => x.role !== 'walk')) { const c = q.role === 'cards' ? q.centre : q.root.position; P.position.set(c.x + 0.05, q.root.position.y > -0.1 ? 0 : -0.5, c.z + 0.05); P.state.vel.set(0, 0, 0); await new Promise((r) => setTimeout(r, 250)); out.push(+(Math.hypot(P.position.x - c.x, P.position.z - c.z) - q.radius).toFixed(2)); }
+    for (const q of F.world.npcs.list.filter((x) => x.role !== 'walk')) { const c = q.role === 'cards' ? q.centre : q.root.position; P.position.set(c.x + 0.05, q.root.position.y > -0.1 ? 0 : -0.5, c.z + 0.05); P.state.vel.set(0, 0, 0); const gap = () => Math.hypot(P.position.x - c.x, P.position.z - c.z) - q.radius; for (let i = 0; i < 40 && gap() <= 0.2; i++) await new Promise((r) => setTimeout(r, 250)); /* (wait up to 10 s for the push: frames can take seconds on a slow machine) */ out.push(+(Math.hypot(P.position.x - c.x, P.position.z - c.z) - q.radius).toFixed(2)); }
     return out; });
   ok('the player is pushed out of each person', col.every((d) => d > 0.2), JSON.stringify(col));
   // ---- the town flinches at gunfire (waits follow the townsfolk's own clock, which is game time) ----

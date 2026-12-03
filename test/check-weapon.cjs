@@ -40,14 +40,14 @@ server.listen(0, '127.0.0.1', async () => {
   ok('left button fires: ammo 5, Pistol_Shoot played', s.ammo === 5 && (s.once === 'shoot' || s.shootT > 0), JSON.stringify([s.ammo, s.once, s.shootT])); await shot('3-shot');
   const lights = await p.evaluate(() => { const l = []; window.__frontier.scene.traverse((o) => { if (o.isPointLight && o.intensity > 5) l.push(o.intensity); }); return l.length; });
   ok('muzzle flash light is on just after the shot', lights >= 1, lights);
-  await wait(1500);
+  await until(new Function(W + 'f.player.aim.kick === 0 && [...document.querySelectorAll("#crosshair path")].every((a) => /translate\\(-?0 -?0\\)/.test(a.getAttribute("transform")))'), 30000);
   const kk = await p.evaluate(() => { const f = window.__frontier, S = f.feats.find((x) => x.name === 'weapon').state; return { kickMax: S.kickMax * 180 / Math.PI, kick: f.player.aim.kick, spreadMax: S.spreadMax, arm: window.__arm, arms: [...document.querySelectorAll('#crosshair path')].map((a) => a.getAttribute('transform')) }; });
   ok('a shot kicks the camera up about 1.2 degrees, then it is eased back to level', Math.abs(kk.kickMax - 1.2) < 0.2 && kk.kick === 0, JSON.stringify(kk));
   ok('the crosshair arms spread on the shot and are closed again', kk.arm >= 5 && kk.arms.every((t) => /translate\(-?0 -?0\)/.test(t)), JSON.stringify(kk));
   const ev = await p.evaluate(() => ({ shots: window.__shots, on: window.__onShot }));
   ok('shot reported through window event cc-shot and world.onShot', ev.shots.length === 1 && ev.on === 1 && ev.shots[0].p.every(Number.isFinite), JSON.stringify(ev));
   await p.evaluate(() => { const f = window.__frontier; const w = f.feats.find((x) => x.name === 'weapon'); const T = new f.THREE.Mesh(new f.THREE.BoxGeometry(2, 2, 0.2), new f.THREE.MeshBasicMaterial()); T.name = 'target'; const d = new f.THREE.Vector3(); f.camera.getWorldDirection(d); T.position.copy(f.camera.position).addScaledVector(d, 6); T.lookAt(f.camera.position); f.scene.add(T); T.updateMatrixWorld(true); window.__T = T; });
-  await p.mouse.down({ button: 'left' }); await p.mouse.up({ button: 'left' }); await wait(1200);
+  await p.mouse.down({ button: 'left' }); await p.mouse.up({ button: 'left' }); await until(new Function(W + 'window.__shots.length >= 2 && w.pools.sparks.some((o) => o.userData.shown === 2 && !o.visible)'), 30000);
   const e2 = await p.evaluate(() => window.__shots[window.__shots.length - 1]); ok('ray from the centre hits an object put in front of the camera', e2 && e2.hit && e2.name === 'target' && Math.abs(e2.d - 5.9) < 0.05 /* (the box is 0.2 m thick: its front face is 5.9 m away) */, JSON.stringify(e2));
   // note 1: where the bullet lands (the shot at the target: dust and spark pushed out along the normal, a hole)
   const imp = await p.evaluate(() => { const f = window.__frontier, w = f.feats.find((x) => x.name === 'weapon'), P = w.pools, last = window.__shots[window.__shots.length - 1], T = f.THREE, V = (a) => new T.Vector3(...a), n = new T.Vector3(0, 0, 1).transformDirection(window.__T.matrixWorld), pt = V(last.p), cam = f.camera.position.clone();
@@ -69,7 +69,7 @@ server.listen(0, '127.0.0.1', async () => {
   await p.evaluate(() => window.__frontier.feats.find((x) => x.name === 'weapon').pools.holes.forEach((h) => { h.visible = false; })); await wait(300);
   // (0.6.0) a mesh that is itself visible, inside a hidden group, 3 m out, and a second target 6 m out behind it, both put on the
   // line of sight just before the shot (the view can drift between checks): the shot goes through the hidden one to the target
-  await until(new Function(W + '!A.once && w.state.drawn'));
+  await until(new Function(W + '!A.once && w.state.drawn && A.kick === 0'));
   await p.evaluate(() => { const f = window.__frontier, T = f.THREE, d = new T.Vector3(); f.camera.getWorldDirection(d); const box = (name, at) => { const M = new T.Mesh(new T.BoxGeometry(2, 2, 0.2), new T.MeshBasicMaterial()); M.name = name; M.position.copy(f.camera.position).addScaledVector(d, at); M.lookAt(f.camera.position); return M; };
     const G = new T.Group(); G.name = 'hidden-group'; G.visible = false; G.add(box('hidden-child', 3)); const T2 = box('target2', 6); f.scene.add(G, T2); G.updateMatrixWorld(true); T2.updateMatrixWorld(true); window.__G = G; window.__T2 = T2; });
   await p.mouse.down({ button: 'left' }); await p.mouse.up({ button: 'left' }); await until(new Function(W + 'window.__shots.length >= 3'), 30000);
@@ -90,7 +90,7 @@ server.listen(0, '127.0.0.1', async () => {
   ok('sixth round flashes teal and leaves one tracer that is gone again', fx6.flash === 0x3fe8d0 && fx6.tracers === 1 && !fx6.vis, JSON.stringify(fx6));
   s = await F(); const sh0 = s.shots, spins0 = await p.evaluate(() => window.__frontier.feats.find((x) => x.name === 'weapon').state.spins);
   await p.evaluate((q) => window.__frontier.player.position.set(q[0], q[1], q[2]), pos0); /* (back where he started, with room behind: the walk above can end by a wall that keeps the camera in) */
-  await p.evaluate(() => { const w = window.__frontier.feats.find((x) => x.name === 'weapon'); window.__bad = 0; window.__held = 0; setInterval(() => { if (w.state.spinning && w.state.where !== 'hand') window.__bad++; if (w.state.spinning) window.__held++; }, 15); });
+  await p.evaluate(() => { const w = window.__frontier.feats.find((x) => x.name === 'weapon'); window.__bad = 0; window.__held = 0; const up = w.update; w.update = function (...a) { const r = up.apply(this, a); if (w.state.spinning && w.state.where !== 'hand') window.__bad++; if (w.state.spinning) window.__held++; return r; }; /* (counted after every update, not on a timer: on a slow machine a timer can miss the whole spin) */ });
   await p.keyboard.up('KeyQ'); await p.mouse.up({ button: 'right' }); await until(new Function(W + 'w.state.where === "holster" && A.k < 0.05 && f.player.cam.cur > 3 && ch < 0.1')); s = await F();
   ok('letting go holsters it (gun back on the hip, camera back out, crosshair gone)', s.where === 'holster' && s.k < 0.05 && s.dist > 3 && s.crosshair < 0.1, JSON.stringify([s.where, s.k, s.dist])); await shot('5-holstered');
   const fl = await p.evaluate(() => { const w = window.__frontier.feats.find((x) => x.name === 'weapon'), S = w.state; return { spins: S.spins, max: S.spinMax / (2 * Math.PI), t: S.spinTime, bad: window.__bad, held: window.__held, qw: w.gun.quaternion.w, spinning: S.spinning }; });
