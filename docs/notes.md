@@ -131,3 +131,26 @@ Sixth run: run-tests passed in time; health (a heap measure) and sound (piano di
 passing here. Third strike on "GitHub's slow machine flakes the checks": no more one-by-one fixes. Each check now gets
 one second try on GitHub, with a warning when the first try failed; a real fault fails both. The warnings show which
 checks to make sturdier later (the soak-tester skill).
+
+
+## 3 Dec 2026: Copper Creek 0.5.1, the Brass Lantern's outside
+
+The owner: "can we update the brass saloon and make it look more realistic like the other buildings". The saloon's
+outside was a pale, flat plank box beside the kit buildings. A new part, js/features/saloon-front.js, dresses it from
+outside the walls without touching world.js's boxes: lap siding laid board by board (about 1,050 boards, each tipped
+out at its foot so it throws a shadow line) in a sun-faded oxblood worn through to grey wood, each board one of three
+tones as town.js shades the kit's planks, darker and browner with dust near the ground, a few boards sprung and a few
+missing; faded cream corner boards, casings, heads, sills and glazing bars on all 13 outside windows, and a casing
+outside the half-doors' opening; board shutters, some askew, one gone; a cornice on 15 brackets and a stepped parapet;
+world.js's sign moved 10 cm forward onto a framed board, and its words redrawn to fit inside its border (they ran off
+both ends); the porch posts cased, braced and collared, a header beam, a shingled roof sloping 4 degrees over the old
+flat one, a fascia and rakes, and a balcony railing on the porch roof before the upper windows; two oil lanterns by the
+door with world.js's flame, and one small light between them at High and Ultra only; "SALOON · BILLIARDS" painted and
+faded high on the east wall, where it shows over the assay office. Everything is made in code: no download, no kit
+model. 7 meshes (one a material), 19,898 triangles, no new collision or walking box. The inside is unchanged except
+that the new glazing bars show through the windows.
+Checks: check-saloon-front 14/14 (new), saloon, npcs, story PASS, run-tests 11/11, the driver's walk all seven legs
+(not the tour). The new check was not proven by a break (paused). Pictures taken in a desktop browser with software
+graphics; no phone and no graphics card were used, so the cost of the extra triangles on a real card is not measured.
+Known: the trim reads pale in the low sun; the painted word is seen best from the east end of the street.
+Grade: 88% (asked 19, safe 20, smooth 8, checks 9, clear 9, house 10, owner 13 of 15: not yet seen by the owner, speed unmeasured on a card)

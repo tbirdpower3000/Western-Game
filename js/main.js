@@ -8,10 +8,10 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { GTAOPass } from 'three/addons/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
-import { buildWorld } from './world.js?v=0.5.0';
-import { createPlayer } from './player.js?v=0.5.0'; /* (versioned addresses: a new version is fetched fresh) */
+import { buildWorld } from './world.js?v=0.5.1';
+import { createPlayer } from './player.js?v=0.5.1'; /* (versioned addresses: a new version is fetched fresh) */
 
-const VERSION = '0.5.0';
+const VERSION = '0.5.1';
 const QUALITY = {
   ultra: { ratio: 2, fullHD: true, shadow: 4096, ao: true, bloom: true, samples: 4, lampShadow: true },
   high: { ratio: 1.5, fullHD: true, shadow: 2048, ao: true, bloom: true, samples: 4, lampShadow: true },
@@ -34,7 +34,7 @@ const player = createPlayer(scene, world, camera, renderer.domElement);
 // A feature exports setup(ctx) (it may return a promise) giving { update(dt, t), addPasses(composer, Q, W, H) }; either
 // may be left out. One that is missing or fails is skipped and named in __frontier.featureErrors: it never stops the game.
 //   ctx: THREE, scene, camera, renderer, world, player, store, quality() (the current quality settings), VERSION
-const ALL_FEATURES = ['town', 'signs', 'saloon', 'scenery', 'crash', 'npcs', 'weapon', 'sound', 'cinema', 'grade', 'health', 'story'], feats = [], featureErrors = {};
+const ALL_FEATURES = ['town', 'signs', 'saloon', 'saloon-front', 'scenery', 'crash', 'npcs', 'weapon', 'sound', 'cinema', 'grade', 'health', 'story'], feats = [], featureErrors = {};
 // (?only=town,signs loads just those parts, ?only=none none of them: a check of one part need not wait for the rest)
 const onlyArg = new URLSearchParams(location.search).get('only');
 const FEATURES = onlyArg == null ? ALL_FEATURES : ALL_FEATURES.filter((n) => onlyArg.split(',').includes(n));

@@ -5,7 +5,7 @@ the western genre: its town, people and story are its own.
 
 **Play:** https://tbirdpower3000.github.io/Western-Game/ (from VR Portal: https://tbirdpower3000.github.io/VR-Portal/)
 
-**Status:** version 0.5.0: the first chapter of the story. You are Wade Callahan; three nights ago a light came down
+**Status:** version 0.5.1: the first chapter of the story. You are Wade Callahan; three nights ago a light came down
 east of town, and in the morning your wife Eliza was gone. The Brass Lantern saloon, a town street with real buildings,
 signs and townsfolk, and a desert with a crashed spacecraft guarded by hostile aliens. A desktop
 game, for a keyboard and mouse. Checked in a desktop browser; not yet tried on a phone or a graphics card.
@@ -49,6 +49,8 @@ Chapter two: following the trail into the cliffs. Then a bounty board, salvage f
 
 ## Versions
 
+- **0.5.1** (3 Dec 2026): the Brass Lantern's outside rebuilt as a weathered building: painted lap siding, trim,
+  shutters, a cornice and stepped false front, a braced porch under a shingled roof with a balcony railing, and wall lanterns.
 - **0.5.0** (3 Dec 2026): chapter one of the story, "The Light East of Town": talk to the barman, read the missing
   notice, find Eliza's ribbon at the wreck and follow the trail to the cliffs; an objective line, E to talk and pick up,
   subtitles, progress saved, and "Start story over" on the start card. Wade's grit (five hits; blacking out wakes him at

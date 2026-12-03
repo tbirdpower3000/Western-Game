@@ -43,7 +43,7 @@ export async function setup(ctx) {
   }
   let people = false;
   try { const r = await fetch(URL_OF('people/barman.glb'), { method: 'HEAD' }); people = r.ok; } catch (e) { people = false; }
-  const anims = await load('anims.glb?v=0.5.0'); /* (the cowboy, the stand-in, is fetched only if a person's own file is missing) */
+  const anims = await load('anims.glb?v=0.5.1'); /* (the cowboy, the stand-in, is fetched only if a person's own file is missing) */
   const clips = {}; for (const c of anims.animations) { /* (no travel in the clips: the feature moves the walkers itself; any drift along x and z is taken out, the sway kept) */
     const k = c.clone();
     for (const tr of k.tracks) if (/^(root|pelvis)\.position$/.test(tr.name)) { const v = tr.values, n = v.length / 3, T = tr.times, t0 = T[0], t1 = T[n - 1] || 1;
