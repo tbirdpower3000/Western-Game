@@ -81,6 +81,7 @@ server.listen(0, '127.0.0.1', async () => {
   await wait(800);
   // 6 shots then automatic reload
   let n = 0; for (let i = 0; i < 12; i++) { s = await F(); if (s.ammo === 0 || s.reloading) break; await p.mouse.down({ button: 'left' }); await p.mouse.up({ button: 'left' }); await wait(1200); }
+  await until(new Function(W + 'w.state.reloading || A.once === "reload" || w.state.ammo === 6'), 30000); /* (the reload starts once the last shot has played out: on a slow machine, seconds later) */
   s = await F(); const sawReload = await p.evaluate(() => window.__frontier.player.aim.once);
   ok('sixth shot: it reloads by itself (Pistol_Reload)', s.reloading || s.once === 'reload' || s.ammo === 6, JSON.stringify([s.ammo, s.once, s.reloading]));
   await wait(200); await shot('4-reload'); await p.waitForFunction(() => window.__frontier.feats.find((x) => x.name === 'weapon').state.ammo === 6 && !window.__frontier.player.aim.once, null, { timeout: 60000 }).catch(() => {});
