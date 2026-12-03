@@ -154,3 +154,4 @@ Checks: check-saloon-front 14/14 (new), saloon, npcs, story PASS, run-tests 11/1
 graphics; no phone and no graphics card were used, so the cost of the extra triangles on a real card is not measured.
 Known: the trim reads pale in the low sun; the painted word is seen best from the east end of the street.
 Grade: 88% (asked 19, safe 20, smooth 8, checks 9, clear 9, house 10, owner 13 of 15: not yet seen by the owner, speed unmeasured on a card)
+Seventh run: only sound failed, on both tries: the piano's stop after a shot lands on the next update, read 300 ms after the shot. It now waits for the stop. Here: sound PASS.

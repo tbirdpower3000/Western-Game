@@ -57,7 +57,7 @@ const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok 
   ok('M again unmutes', !m.muted && m.master > 0.5, JSON.stringify([m.muted, m.master]));
   // ---- a shot (0.5.x): the report, the piano stops and starts again timidly, the echo, the cluster ----
   await put(0, 0, 0); await wait(2500); let a0 = await S();
-  await shot({ x: -6, y: 1, z: -5 }); await wait(300); let s1 = await S(); await wait(1500); let s2 = await S();
+  await shot({ x: -6, y: 1, z: -5 }); await p.waitForFunction((n) => { const s = window.__frontierSound; return s.shotStops > n && s.pianoBus === 0; }, a0.shotStops, { timeout: 30000, polling: 50 }).catch(() => {}); /* (the stop lands on the next update: on a slow machine, after 300 ms) */ let s1 = await S(); await wait(1500); let s2 = await S();
   ok('a shot indoors: a report with a room tail, no canyon echo, no cluster', s1.shots === a0.shots + 1 && s1.lastShot.indoors && s1.lastShot.tail && s1.echoes === a0.echoes && s1.clusters === a0.clusters, JSON.stringify([s1.shots, s1.lastShot, s1.echoes, s1.clusters]));
   ok('the shot stops the piano: its level is cut to 0 and 3.5 s of quiet begin', a0.pianoBus > 0 && s1.shotStops === a0.shotStops + 1 && s1.pianoBus === 0 && s1.pianoHush > 2.5 && s1.pianoHush <= 3.5, JSON.stringify([a0.pianoBus, s1.shotStops, s1.pianoBus, s1.pianoHush]));
   ok('no piano notes are scheduled during the quiet', s2.pianoNotes === s1.pianoNotes && s2.pianoHush > 0, JSON.stringify([s1.pianoNotes, s2.pianoNotes, s2.pianoHush]));
@@ -65,7 +65,7 @@ const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok 
   ok('then the piano starts again at bar 1, at half strength', s3.pianoRestarts === a0.pianoRestarts + 1 && s3.pianoBar <= 2 && s3.pianoVel === 0.5 && s3.pianoBus > 0 && s3.pianoNotes > s2.pianoNotes && s3.pianoHush === 0, JSON.stringify([s3.pianoRestarts, s3.pianoBar, s3.pianoVel, s3.pianoBus, s3.pianoNotes]));
   await p.waitForFunction(() => window.__frontierSound.pianoBar >= 4, null, { timeout: 30000 }); let s4 = await S(); const perBar = s4.tune.notes / 16;
   ok('only the first two bars are timid: from bar 3 it plays at full strength', s4.pianoVel === 1 && s4.nervousNotes - a0.nervousNotes > perBar && s4.nervousNotes - a0.nervousNotes < perBar * 3, JSON.stringify([s4.pianoVel, s4.nervousNotes - a0.nervousNotes, perBar]));
-  await shot({ x: 6.8, y: 1.2, z: 5.2 }); await wait(300); let s5 = await S();
+  await shot({ x: 6.8, y: 1.2, z: 5.2 }); await p.waitForFunction((n) => { const s = window.__frontierSound; return s.shotStops > n && s.pianoBus === 0; }, s4.shotStops, { timeout: 30000, polling: 50 }).catch(() => {}); /* (the stop lands on the next update: on a slow machine, after 300 ms) */ let s5 = await S();
   ok('a bullet into the piano: one clashing cluster, and it stops again', s5.clusters === s4.clusters + 1 && s5.shotStops === s4.shotStops + 1 && s5.pianoBus === 0, JSON.stringify([s4.clusters, s5.clusters, s5.shotStops]));
   await put(0, -0.5, 30); await wait(1200); a0 = await S(); await shot({ x: 0, y: 1, z: 80 }); await wait(300); s1 = await S(); const le = s1.lastEcho;
   ok('a shot outdoors: louder, no room tail, and a canyon echo of three bursts at 0.4, 0.9 and 1.6 s', !s1.lastShot.indoors && !s1.lastShot.tail && s1.lastShot.gain > s5.lastShot.gain && s1.echoes === a0.echoes + 3 && le.length === 3 && le[0].at === 0.4 && le[1].at === 0.9 && le[2].at === 1.6, JSON.stringify([s1.lastShot, s1.echoes - a0.echoes, le]));
