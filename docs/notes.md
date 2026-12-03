@@ -116,3 +116,7 @@ the camera is held where the check points it during the walk, and any turn GitHu
 the next run shows the cause. No change to the game itself, so no new version. Checks here: weapon 33/33 (was 32),
 npcs PASS, story PASS, run-tests 11/11. Not proven by a break (paused).
 Grade: 90% (asked 20, safe 20, smooth 10, body 10, owner 10, clear 10, house 10, less: the walk's cause not yet found)
+Second GitHub run: story and walk passed; two more slow-machine faults fixed. A whole 0.35 s gun spin can start and end
+inside one update when a picture takes half a second, so a spin finished within an update now counts as seen. The
+walkers are watched for 8 s of game time, not 8 s of the clock. Here: weapon 33/33, npcs PASS. The owner played 0.5.0 on
+a desktop and found it good (3 Dec 2026): tagged desktop-ok-2026-12-03.
