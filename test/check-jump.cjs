@@ -1,9 +1,9 @@
 // The jump's checks (js/player.js, 0.6.0): Space jumps about 0.9 m and lands, onto the saloon's porch deck from the
 // street, never through a wall or over the balcony railing, not while aiming, not twice in the air, not again while held;
 // Jump_Start, Jump_Loop and Jump_Land play.
-//   node apps/frontier/test/check-jump.cjs [--shots folder]     (software graphics: slow; it waits for the state, not the clock)
+//   node test/check-jump.cjs [--shots folder]     (software graphics: slow; it waits for the state, not the clock)
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), i0 = process.argv.indexOf('--shots'), SHOTS = i0 > 0 ? process.argv[i0 + 1] : null;
+const ROOT = path.join(__dirname, '..'), i0 = process.argv.indexOf('--shots'), SHOTS = i0 > 0 ? process.argv[i0 + 1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const server = http.createServer((qq, s) => { let p = decodeURIComponent(qq.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const results = []; const ok = (name, pass, got) => { results.push(!!pass); console.log((pass ? 'PASS ' : 'FAIL ') + name + (pass || got == null ? '' : '  (got ' + got + ')')); };
@@ -12,7 +12,7 @@ server.listen(0, '127.0.0.1', async () => {
   p.setDefaultTimeout(240000);
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource.*404/.test(m.text())) errs.push(m.text().slice(0, 200)); });
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', JSON.stringify('low')); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=none', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=none', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 240000 });
   await p.evaluate(() => window.__frontier.featuresReady); await p.click('#play').catch(() => {});
   await p.evaluate(() => { document.getElementById('hint').hidden = true; window.__frontier.auto = false; });

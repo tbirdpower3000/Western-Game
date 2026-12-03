@@ -1,9 +1,9 @@
-// Checks chapter one of the story (js/features/story.js) in a desktop browser with software graphics. node apps/frontier/test/check-story.cjs
+// Checks chapter one of the story (js/features/story.js) in a desktop browser with software graphics. node test/check-story.cjs
 // Loads ?only=town,npcs,crash,story: the barman, the sheriff's office and the wreck are the other features'. Each step is
 // moved on by its own trigger (E near the barman, E at the notice, the ride to the wreck, E at the ribbon and the stranger,
 // reaching the cleft). Times are game time. Optional: SHOT=<folder> saves pictures (objective and barman, notice, ribbon, trail end).
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..');
+const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  PASS ' : '  FAIL ') + n + (p || got == null ? '' : '  (got ' + got + ')')); };
@@ -14,7 +14,7 @@ const OBJ = { 1: 'Ask around the saloon about Eliza.', 2: 'Read the notice at th
   const open = async (url, init) => { const p = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage();
     p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 160)); });
     p.on('response', (r) => { if (r.status() >= 400 && !/\/models\/people\//.test(r.url())) errs.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
-    await p.addInitScript(init); await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/' + url, { waitUntil: 'load' }); await ready(p); return p; };
+    await p.addInitScript(init); await p.goto('http://127.0.0.1:' + server.address().port + '/' + url, { waitUntil: 'load' }); await ready(p); return p; };
   const ready = async (p) => { await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 300000 }); await p.evaluate(() => window.__frontier.featuresReady);
     await p.click('#play').catch(() => {}); await p.evaluate(() => { window.__frontier.auto = false; document.getElementById('hint').hidden = true; }); };
   /* (the first load starts from no saved story; a reload keeps what was saved) */

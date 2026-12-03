@@ -3,9 +3,9 @@
 // the stairs or in the front door; the floor kegs are the only new collision boxes; the lantern lights only at High/Ultra.
 // And the three touches: the bar top and stool tops dark walnut, a pool of light under every lantern; the teal jar alone on
 // the top shelf's middle; the interrupted hand at the felt table (five aces, a knife through one, a tipped glass, a teal chip).
-//   node apps/frontier/test/check-saloon.cjs [--shots folder]   Prints PASS or FAIL.
+//   node test/check-saloon.cjs [--shots folder]   Prints PASS or FAIL.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), i = process.argv.indexOf('--shots'), SHOTS = i > 0 ? process.argv[i + 1] : null;
+const ROOT = path.join(__dirname, '..'), i = process.argv.indexOf('--shots'), SHOTS = i > 0 ? process.argv[i + 1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const res = []; const ok = (n, p, got) => { res.push(!!p); console.log((p ? '  ok   ' : '  FAIL ') + n + (p || got == null ? '' : '  (got ' + got + ')')); };
@@ -14,7 +14,7 @@ const res = []; const ok = (n, p, got) => { res.push(!!p); console.log((p ? '  o
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), pg = await (await b.newContext({ viewport: { width: 960, height: 540 } })).newPage(), errs = [];
   pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text().slice(0, 200)); });
   await pg.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await pg.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=saloon', { waitUntil: 'load' });
+  await pg.goto('http://127.0.0.1:' + server.address().port + '/?only=saloon', { waitUntil: 'load' });
   await pg.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 180000 });
   await pg.evaluate(() => window.__frontier.featuresReady); await pg.waitForTimeout(300);
   const s = await pg.evaluate(() => { const F = window.__frontier, g = F.scene.getObjectByName('saloonDress'), I = g && g.userData.info;

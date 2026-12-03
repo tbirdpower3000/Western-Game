@@ -1,8 +1,8 @@
-// Checks Wade's grit (js/features/health.js) in a desktop browser with software graphics. node apps/frontier/test/check-health.cjs
+// Checks Wade's grit (js/features/health.js) in a desktop browser with software graphics. node test/check-health.cjs
 // Loads only the town and this feature (?only=town,health). Times are game time (the picture clock), not the wall clock.
 // Optional: SHOT=<folder> saves a picture of the grit row and the red edge there.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..');
+const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  PASS ' : '  FAIL ') + n + (p || got == null ? '' : '  (got ' + got + ')')); };
@@ -13,7 +13,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 160)); });
   p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url().replace(/^https?:\/\/[^/]+/, '')); });
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=town,health', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=town,health', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 180000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const ev = (f, a) => p.evaluate(f, a);

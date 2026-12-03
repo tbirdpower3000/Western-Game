@@ -1,0 +1,106 @@
+# Copper Creek: working notes
+
+The history of each version: what the owner asked for, what was done, what was checked, and its grade. (Versions 0.1.0 to 0.4.0 were made inside the VR-Portal repository, at apps/frontier/, and moved here on 3 Dec 2026 with their history.)
+
+## 3 Dec 2026: Copper Creek 0.1.0, the start area as a block-out (apps/frontier)
+
+The owner: an open-world western, "fully playable character in 3rd person", the asset-pipeline process, "start in
+the saloon ... model the area first", "full hd graphics push as much to the graphics card", then "yes just in the
+genre" and "like dishonored too" (taken as qualities only: painterly surfaces, warm lamp light on cool shadow, vertical
+spaces). A screen game, not a headset one: a third-person camera moving the view breaks the comfort rules; a first-
+person headset mode can come later. Current three.js (0.160, vendored, MIT) apart from the VR engine's r128.
+Built: textures made in code (planks, wallpaper, paint, ground: colour, normal, roughness); the Brass Lantern saloon
+and street as box data merged per material; a block cowboy with jointed limbs, walk and run, third-person camera kept
+out of walls, collision (cylinder against boxes; steps up to 0.45 m), physics in small steps so a slow device walks as
+far; sun, sky, environment light, lamps, fog, dust; effects: MSAA, GTAO, bloom, ACES; quality Auto/Ultra/High/
+Medium/Low, High and Ultra at least 1920 across. A research helper listed free western libraries (asset-pipeline
+libraries.md). Checks: apps/frontier/test/run-tests.cjs 10/10 (walks, walls, bar, stairs, balcony, doors to the
+street, camera never in a wall, every quality), added to GitHub's run. Not tried on a phone or a graphics card.
+Grade: 87% (asked 20, safe 20, smooth 7.5, body 10, owner 10, clear 5, house 10; the control rules do not apply to a screen game; smooth and clear half until tried on real hardware).
+
+## 3 Dec 2026: Copper Creek 0.2.0, the animated cowboy; finer wood; desktop only
+
+The owner: "add the animated cowboy character", "do 1, 2 and 3", "I just want this to be played on desktop", and, on
+the way: the OASIS of Ready Player One, "an amalgamation of styles", old western films (in colour), "cowboys and
+aliens", "don't break VR", alien and spacemen assets. Run through the token router (receipt in TOKEN_ROUTER_LOG.md).
+Cowboy: Quaternius Ultimate Animated Character Pack, Cowboy_Male (CC0, 3,176 triangles, 17 animations), fetched through
+the Drive connector; idle/walk/run blended by speed; skin recoloured from the pack's dark figure; the blocks kept (a start
+card tick, and the fallback). Wood (a Sonnet helper): planks() rewritten (long irregular grain, streaks, knots, staggered
+ends), rows raised (floor 37 to 15 cm). Camera: lifted 0.3 m over any counter or table it would skim. Desktop only.
+GitHub was red on 0.1.0's own checks: its slower machine walked short and the doors' spring blew up at long frames;
+fixed (doors in small steps, frame gap up to 0.5 s taken in small steps, the walk checks wait for arrival). Environment:
+itch.io, the packs' itch pages, img.itch.zone, OpenGameArt and Poly Haven allowed (owner approved). Research helpers: free
+western packs (asset-pipeline libraries.md) and colour western films (notes kept for the next step). VR untouched:
+nothing under v1/, v2/ or home.html changed. Checks: Copper Creek 11/11 (one new). Not tried on a graphics card.
+Grade: 87% (asked 15 of 20: the cowboy and the wood are in; dressing the town from the western packs is the next step; safe 20, smooth 7.5, body 10, owner 10, clear 5, house 10; control rules n/a).
+
+## 3 Dec 2026: Copper Creek 0.2.1, from the owner's first pictures on a real graphics card
+
+The owner's screenshots (a desktop with a graphics card: it runs) showed: the cowboy's skin glowing white (set as linear
+numbers, it came out near white and bloomed: now an sRGB weathered tan); the porch roof's edge cutting across the view
+(the camera now keeps clear below roofs and balconies, as it already rose over counters); "the character model is too
+big" (1.8 to 1.45 m) and "the proportions are off" (the pack's figures are chibi, the head a third of the body: the fix is
+a figure of real proportions, Quaternius's Universal Base Characters, next). "I am still opening 1.0": the browser kept
+the old files; the game's files are now asked for by version. GitHub had stayed red on 0.2.0: its machine drew a picture
+only every half second at Medium; the checks now run at Low and wait in pictures as well as seconds. Checks 11/11.
+Grade: 88% (asked 15 of 20: the proportions wait on the next figure; safe 20, smooth 7.5, body 10, owner 10, clear 5, house 10).
+
+## 3 Dec 2026: Copper Creek 0.3.0, a cowboy of real proportions
+
+The owner: "the proportions are off" (the chibi pack figure). Fetched from itch.io (new environment host: itch's file
+storage, approved): Quaternius Universal Base Characters (CC0, real proportions, 65-bone skeleton, no animations) and
+the Universal Animation Library (CC0, same skeleton: 22 clips kept). A tailor page (kept in the asset-pipeline skill)
+painted the clothes onto the body's own picture by the bone each patch moves with, flattened the body's bumps under
+cloth, fixed a hat, belt, buckle and holster to bones, added the kit's beard and eyebrows, and exported two .glb files
+(11 MB figure at 1024 pictures, 5.6 MB animations). A render check before use: idle, walk and pistol aim read right; the
+vest's front edge is jagged and the boots keep the bare feet's shape (next: the kit's modelled outfits, "Modular
+Character Outfits - Fantasy", CC0, fetched: Peasant and Ranger, male and female). New tool: itch-download.sh. Checks 11/11.
+Grade: 88% (asked 20, safe 20, smooth 7.5, body 10, owner 10, clear 5, house 10; the modelled outfits are next).
+
+## 3 Dec 2026: Copper Creek 0.4.0, the town, the desert, the crash site and the revolver
+
+The owner: "go through 1-19 and 5 more detailed oriented ones" (outfits, a revolver, townsfolk, western buildings,
+street props, the saloon, desert and sky, a crashed spacecraft, aliens, a spaceman, colour looks, light and haze, sound,
+a cinematic camera, painted signs), then "can we add a jump mechanic". Each part is its own module in
+`js/features/` (town, signs, saloon, scenery, crash, npcs, weapon, sound, cinema, grade), optional and named in
+`__frontier.featureErrors` if it fails; `?only=` loads chosen parts. Every part had a second, upgrade pass (an imagineer
+review, then a rebuild kept only where it was better): bullet holes, kick and a teal sixth round on the revolver; signs
+that take bullets and carry small notices; a dark walnut bar, a glowing jar and an interrupted card hand in the saloon;
+real cliffs framing the sun and a burnt furrow to the wreck; the ship laid down side on with rooted smoke and an arrival
+moment; townsfolk who duck at gunfire and stare at the sky; film-like framing and a three-shot reel on C; a bluer sky and
+eyes that adjust in the saloon on G; an abandoned-in-a-hurry street. The jump (Space): 0.9 m every time, onto porches
+and barrels, not through walls, not while aiming. The revolver's ray now skips hidden things. Modelled outfits for all
+seven figures. The driver's route now walks round the hall table and the barrels it had always walked into, and its last
+goal is 8 m from the wreck's middle (the hull, now side on, keeps a walker at least 6.3 m off).
+Checks: run-tests 11/11; town 10, signs 18, saloon 22, scenery 20, crash 10, npcs 20, weapon 33, jump 13, sound, cinema
+12, grade 19, all PASS; the driver's tour, all eight legs. New checks were not proven by a break (paused). Nothing under
+v1/, v2/ or home.html changed. Known: the camera's clear-line ray skips moving people; the livery shard is only a glint
+from the saloon step; the Technicolor sky is cooler, not deep blue; a full-game page in software graphics takes 6 GB or
+more, so checks run two at a time. Desktop browser only; not tried on a phone or a graphics card.
+Grade: 92% (asked 20, safe 20, smooth 7.5, body 10, owner 10, clear 10, house 10; rules left out, no hand control; smooth halved: about a million triangles and no graphics-card measurement yet)
+
+## 3 Dec 2026: Copper Creek 0.5.0, chapter one of the story; the wreck in the ground; hostile aliens; its own repository
+
+The owner: "the wreck looks like it was created by a 5 year old so lets make it look more like it is in the ground. I
+hate the flying aliens and I don't want them to be so friendly. I would like the story to be that the aliens took the
+cowboys wife and he is searching for her." Then: "can we move everthing for this game into a new repo".
+The story (story.js): Wade Callahan; three nights ago a light came down east of town, and his wife Eliza was gone.
+Chapter one, "The Light East of Town": the barman's account, a MISSING notice on the sheriff's office (Eliza Callahan,
+Ezra Pell, Tom Whitlow), the wreck, Eliza's ribbon and hand mirror by the dome, the stranded spaceman ("They took the
+woman north, to the cliffs"), and a trail of glowing three-toed prints to a cleft in the north-east cliffs. An
+objective line, E to talk and pick up, subtitles at the bottom, progress kept in the browser, "Start story over". Kept
+clear of a film with a similar premise: none of its names, characters or events. Grit (health.js): five hits, a red
+edge and a knockback that never pushes into a wall, rest brings it back, and blacking out wakes Wade at the edge of town.
+The wreck (crash.js): the ship larger and 42% under the sand, nose 5.6 m down, in one displaced crater mesh on the
+desert's own ground, with a rim of thrown earth, soil banked against the hull, a trench with ridges and debris half
+buried; soot and dust on the lower hull. The flying aliens and their files are gone. Five large aliens, 2.3 m, dark
+skin, glowing eyes, hunched: they patrol, snarl and charge within 30 m, strike within 1.7 m (one grit), give up past
+45 m or in town, take three shots, and come back after a minute out of sight. The spaceman sits slumped by the dome.
+Moved from VR-Portal (apps/frontier) to this repository with its history; the tests and the run tool now serve this
+repository's root; GitHub runs every check side by side after each push.
+Checks: run-tests 11/11; town, signs, saloon, scenery, crash 22, npcs, weapon 33 (one timing failure of the gun-spin
+sampler, passed on the rerun: flaky), jump 13, sound, cinema, grade, health 18, story 25, all PASS; the driver's tour,
+all eight legs (its crash goal now 14 m from the middle: the crater's deep middle is walled off). New checks were not
+proven by a break (paused). Known: the aliens are darker and meaner but the model underneath is still round-headed; from
+the town edge the wreck reads by its raised tail and smoke. Desktop browser only; not tried on a phone or a graphics card.
+Grade: 92% (asked 20, safe 20, smooth 7.5, body 10, owner 10, clear 10, house 10; smooth halved: about a million triangles and no graphics-card measurement)

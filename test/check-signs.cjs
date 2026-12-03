@@ -1,6 +1,6 @@
-// Checks the shop signs (js/features/signs.js) in a desktop browser with software graphics. node apps/frontier/test/check-signs.cjs
+// Checks the shop signs (js/features/signs.js) in a desktop browser with software graphics. node test/check-signs.cjs
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..');
+const ROOT = path.join(__dirname, '..');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.woff2': 'font/woff2', '.ttf': 'font/ttf' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  PASS ' : '  FAIL ') + n + (p || got == null ? '' : '  (got ' + got + ')')); };
@@ -11,7 +11,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   /* (a 404 counts, except another feature's module not yet written: js/features/<other>.js is optional by the feature contract) */
   p.on('response', (r) => { if (r.status() >= 400) { const u = r.url(); if (!/\/js\/features\/(?!signs\.js)[a-z]+\.js/.test(u)) errs.push(r.status() + ' ' + u.replace(/^https?:\/\/[^/]+/, '')); } });
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/index.html?only=town,signs', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/index.html?only=town,signs', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 120000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const s = await p.evaluate(async () => {

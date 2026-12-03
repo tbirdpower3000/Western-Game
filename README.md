@@ -1,7 +1,9 @@
 # Copper Creek
 
-An open-world western in the browser, in third person, for a computer or a phone. Part of VR Portal, at
-`apps/frontier/`. An original game in the western genre: its town, people and story are its own.
+An open-world western in the browser, in third person, for a computer with a keyboard and mouse. An original game in
+the western genre: its town, people and story are its own.
+
+**Play:** https://tbirdpower3000.github.io/Western-Game/ (from VR Portal: https://tbirdpower3000.github.io/VR-Portal/)
 
 **Status:** version 0.5.0: the first chapter of the story. You are Wade Callahan; three nights ago a light came down
 east of town, and in the morning your wife Eliza was gone. The Brass Lantern saloon, a town street with real buildings,
@@ -72,11 +74,12 @@ Chapter two: following the trail into the cliffs. Then a bounty board, salvage f
 ## Checks
 
 ```bash
-node apps/frontier/test/run-tests.cjs                 # add --shots <folder> for pictures
-node apps/frontier/test/check-<part>.cjs              # one per part: town, signs, saloon, scenery, crash, npcs, weapon, jump, sound, cinema, grade, health, story
+node test/run-tests.cjs                             # add --shots <folder> for pictures
+node test/check-<part>.cjs                          # one per part: town, signs, saloon, scenery, crash, npcs, weapon, jump, sound, cinema, grade, health, story
 ```
 
-Run in a desktop browser with software graphics: they rank costs; they say nothing of a phone or a graphics card.
+Each needs Playwright (`npm install --no-save playwright`). GitHub runs them all after every push.
+`node .claude/skills/run-copper-creek/driver.cjs --tour` walks the whole game with pictures. Run in a desktop browser with software graphics: they rank costs; they say nothing of a phone or a graphics card.
 
 ## Credits
 

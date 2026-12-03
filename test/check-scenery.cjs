@@ -1,9 +1,9 @@
 // Copper Creek's scenery check (js/features/scenery.js): the desert round the town, from Poly Haven CC0 models; the
 // composed horizon (west sun gap, north-east steps, far hazy tier), the scar towards the crash, the outcrops, and the old
 // block-out (world.js's mesas and cacti) hidden.
-//   node apps/frontier/test/check-scenery.cjs      prints PASS or FAIL
+//   node test/check-scenery.cjs      prints PASS or FAIL
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), DIR = path.join(__dirname, '../models/scenery');
+const ROOT = path.join(__dirname, '..'), DIR = path.join(__dirname, '../models/scenery');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.jpg': 'image/jpeg', '.glb': 'model/gltf-binary' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const res = []; const ok = (name, pass, got) => { res.push(!!pass); console.log((pass ? '  ok   ' : '  FAIL ') + name + (pass || got == null ? '' : '  (got ' + got + ')')); };
@@ -26,7 +26,7 @@ ok('every picture inside the models is 1K (1024) or less', big.length === 0, big
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errs.push(m.text().slice(0, 200)); });
   p.on('response', (r) => { if (r.status() >= 400 && /scenery/.test(r.url())) errs.push(r.status() + ' ' + r.url()); }); /* (other features' missing files are theirs to report) */
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=scenery', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=scenery', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 180000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const s = await p.evaluate(() => { const F = window.__frontier, THREE_V = F.THREE.Vector3, I = F.scene.userData.sceneryInfo || {}, g = F.scene.getObjectByName('scenery'), sky = F.scene.getObjectByName('sky') || F.scene.children.find((o) => o.material && o.material.uniforms && o.material.uniforms.sunPosition), dome = F.scene.getObjectByName('skydome');

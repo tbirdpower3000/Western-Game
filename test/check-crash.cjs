@@ -1,7 +1,7 @@
-// Checks the crash site (js/features/crash.js) in a desktop browser with software graphics. node apps/frontier/test/check-crash.cjs [--shots folder]
+// Checks the crash site (js/features/crash.js) in a desktop browser with software graphics. node test/check-crash.cjs [--shots folder]
 // The waits follow the site's own clock (world.crash.clock), not the wall's: on a busy machine a second of wall time can be a tenth of one in the game.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), i0 = process.argv.indexOf('--shots'), SHOTS = i0 > 0 ? process.argv[i0 + 1] : null;
+const ROOT = path.join(__dirname, '..'), i0 = process.argv.indexOf('--shots'), SHOTS = i0 > 0 ? process.argv[i0 + 1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  PASS ' : '  FAIL ') + n + (p || got == null ? '' : '  (got ' + got + ')')); };
@@ -15,7 +15,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {}
     /* (every alien's furthest step towards the town, and every punch that landed, from the start) */
     window.__cc = { minX: Infinity, maxZ: -Infinity, hurts: [] }; addEventListener('cc-hurt', (e) => { const C = window.__frontier && window.__frontier.world.crash; const d = e.detail; let who = -1, best = 9; if (C) C.aliens.forEach((a, i) => { const q = Math.hypot(a.root.position.x - d.from.x, a.root.position.z - d.from.z); if (q < best) { best = q; who = i; } }); window.__cc.hurts.push({ at: C ? C.clock : 0, d, who }); }); });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=' + (SHOTS ? 'crash,scenery,grade' : 'crash'), { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=' + (SHOTS ? 'crash,scenery,grade' : 'crash'), { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 120000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const ev = (f, a) => p.evaluate(f, a);

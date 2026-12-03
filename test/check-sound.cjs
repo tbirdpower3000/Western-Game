@@ -1,6 +1,6 @@
-// Copper Creek's sound, checked by its numbers rather than by ear (window.__frontierSound).  node apps/frontier/test/check-sound.cjs
+// Copper Creek's sound, checked by its numbers rather than by ear (window.__frontierSound).  node test/check-sound.cjs
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const ROOT = path.join(__dirname, '..'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok   ' : '  FAIL ') + n + (p || g == null ? '' : '  (got ' + g + ')')); };
 (async () => {
@@ -10,7 +10,7 @@ const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok 
   p.setDefaultTimeout(180000);
   p.on('pageerror', (e) => errs.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/status of 404/.test(m.text())) errs.push(m.text().slice(0, 200)); }); /* (a 404 is another feature not yet written: main.js skips it) */
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=sound,weapon', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=sound,weapon', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 20, null, { timeout: 120000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const ev = (f, a) => p.evaluate(f, a), wait = (ms) => p.waitForTimeout(ms), S = () => ev(() => { const s = window.__frontierSound; return JSON.parse(JSON.stringify(s, (k, v) => typeof v === 'function' ? undefined : v)); });

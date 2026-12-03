@@ -1,7 +1,7 @@
 // Copper Creek's checks, in a desktop browser (software graphics: it ranks costs, it does not predict a phone or a
-// graphics card). node apps/frontier/test/run-tests.cjs [--shots folder]
+// graphics card). node test/run-tests.cjs [--shots folder]
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; }, SHOTS = arg('--shots');
+const ROOT = path.join(__dirname, '..'), arg = (k) => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; }, SHOTS = arg('--shots');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const results = []; const ok = (name, pass, got) => { results.push(!!pass); console.log((pass ? '  ok   ' : '  FAIL ') + name + (pass || got == null ? '' : '  (got ' + got + ')')); };
@@ -11,7 +11,7 @@ const results = []; const ok = (name, pass, got) => { results.push(!!pass); cons
   const page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 })).newPage(), errors = [];
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} }); /* (Low in the checks: on GitHub's machine, software graphics drew a picture only every half second at Medium; the pictures are taken at High) */
-  await page.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/', { waitUntil: 'load' });
+  await page.goto('http://127.0.0.1:' + server.address().port + '/', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 20, null, { timeout: 60000 });
   const ev = (fn, a) => page.evaluate(fn, a), wait = (ms) => page.waitForTimeout(ms);
   const s0 = await ev(() => { const F = window.__frontier; return { ver: F.VERSION, frames: F.S.frames, q: F.quality, solid: F.world.solid.length, walk: F.world.walk.length, calls: F.renderer.info.render.calls, tris: F.renderer.info.render.triangles }; });

@@ -1,6 +1,6 @@
-// Checks the colour grade (key G: Technicolor, Dusty 70s, Off). node apps/frontier/test/check-grade.cjs [--shots folder]   Prints PASS or FAIL.
+// Checks the colour grade (key G: Technicolor, Dusty 70s, Off). node test/check-grade.cjs [--shots folder]   Prints PASS or FAIL.
 const { chromium } = require('playwright'); const http = require('http'), fs = require('fs'), path = require('path');
-const ROOT = path.join(__dirname, '../../..'), i = process.argv.indexOf('--shots'), SHOTS = i > 0 ? process.argv[i + 1] : null;
+const ROOT = path.join(__dirname, '..'), i = process.argv.indexOf('--shots'), SHOTS = i > 0 ? process.argv[i + 1] : null;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json', '.ttf': 'font/ttf', '.woff2': 'font/woff2' };
 const server = http.createServer((q, s) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { s.writeHead(404); return s.end(); } s.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(s); });
 const SRC = fs.readFileSync(path.join(__dirname, '../js/features/grade.js'), 'utf8'), UPD = SRC.slice(SRC.indexOf('update(dt, t)'));
@@ -10,7 +10,7 @@ const res = []; const ok = (n, p, got) => { res.push(!!p); console.log((p ? '  o
   const b = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] }), ctxB = await b.newContext({ viewport: { width: 960, height: 540 } }), errs = [];
   const open = async (first) => { const pg = await ctxB.newPage(); pg.on('pageerror', (e) => errs.push(e.message)); pg.on('console', (m) => { if (m.type() === 'error') errs.push(m.text()); });
     if (first) await pg.addInitScript(() => { try { if (!sessionStorage.getItem('gr')) { localStorage.clear(); sessionStorage.setItem('gr', 1); } localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-    await pg.goto('http://127.0.0.1:' + server.address().port + '/apps/frontier/?only=grade', { waitUntil: 'load' });
+    await pg.goto('http://127.0.0.1:' + server.address().port + '/?only=grade', { waitUntil: 'load' });
     await pg.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 180000 });
     await pg.evaluate(() => window.__frontier.featuresReady); await pg.click('#play').catch(() => {}); await pg.waitForTimeout(300); return pg; };
   let pg = await open(true); const ev = (f, a) => pg.evaluate(f, a);
