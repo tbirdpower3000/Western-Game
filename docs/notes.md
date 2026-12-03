@@ -126,3 +126,4 @@ mouse move the pointer lock sends when it takes hold late, and one half-second p
 into a chair. During the walk, mouse moves are now kept away from the game and counted. Here: weapon 33/33, run-tests 11/11.
 Fourth GitHub run: 13 of 14; the sound check waited 0.8 s for the sound to start and 70 ms per door swing. It now waits
 for the sound to run, and holds each swing for two pictures. Here: sound PASS.
+Fifth GitHub run: 13 of 14; run-tests passed its checks but hit the 20-minute job limit. The limit is now 40 minutes.
