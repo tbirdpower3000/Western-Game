@@ -145,8 +145,8 @@ export async function setup(ctx) {
       vis += ((inside ? 1 : 0.15) - vis) * Math.min(1, dt * 3); shafts.visible = vis > 0.02 && shaftMat.uniforms.k.value > 0;
       inK = Math.min(1, Math.max(0, inK + (inside ? dt : -dt) / IN_S));
       if (wasIn && !inside) outT = OUT_S; else if (inside) outT = 0; else if (outT > 0) outT = Math.max(0, outT - dt); wasIn = inside;
-      const P = PRESETS[name]; shaftMat.uniforms.k.value = P ? shaftK(P) * vis : 0; if (P) eyes(P); /* (Off leaves the world's fill and the gain alone) */
-      motes.forEach((m) => { m.pts.material.opacity = 0.85 * vis * (P ? 1 : 0); const a = m.pos, cl = m.col;
+      const P = PRESETS[name]; const DL = world.daylight == null ? 1 : world.daylight; /* (no sun shafts at night: js/features/daynight.js) */ shaftMat.uniforms.k.value = P ? shaftK(P) * vis * DL : 0; if (P) eyes(P); /* (Off leaves the world's fill and the gain alone) */
+      motes.forEach((m) => { m.pts.material.opacity = 0.85 * vis * (P ? 1 : 0) * DL; const a = m.pos, cl = m.col;
         for (let i = 0; i < MN; i++) { const s = m.seed[i], u = (s[0] + t * 0.012 * (1 + s[3] * 0.1)) % 1, drift = Math.sin(t * 0.4 + s[3]) * 0.12;
           tmp.copy(m.start).addScaledVector(travel, u * L * 0.8).addScaledVector(UP, s[2] * m.h + drift).addScaledVector(SIDE, s[1] * m.w + Math.cos(t * 0.3 + s[3]) * 0.1);
           a[i * 3] = tmp.x; a[i * 3 + 1] = tmp.y; a[i * 3 + 2] = tmp.z;

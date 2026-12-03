@@ -155,3 +155,23 @@ graphics; no phone and no graphics card were used, so the cost of the extra tria
 Known: the trim reads pale in the low sun; the painted word is seen best from the east end of the street.
 Grade: 88% (asked 19, safe 20, smooth 8, checks 9, clear 9, house 10, owner 13 of 15: not yet seen by the owner, speed unmeasured on a card)
 Seventh run: only sound failed, on both tries: the piano's stop after a shot lands on the next update, read 300 ms after the shot. It now waits for the stop. Here: sound PASS.
+
+
+## 3 Dec 2026: Copper Creek 0.5.2, day and night and faster loading, brought across from VR-Portal
+
+The owner: "Yes, bring it across". Work done in the afternoon on VR-Portal's wip/copper-creek-0.4 branch (its commit
+d8257cd, then numbered 0.4.1, never pushed), merged file by file into 0.5.1 here, keeping everything 0.5.x had added.
+Came across: day and night (daynight.js: sun, a moon that casts shadows, stars; a Time of day choice on the start card;
+N moves the clock; runs after the other parts so the colour grade's fill is dimmed at night), night lights (lanterns,
+windows) and crickets, the ammo, clock and compass and hit mark (hud.js, top right: the grit is top left), tumbleweeds,
+dust and footprints, full screen on Play, the character pictures kept once in models/tex (scripts/split-glb-textures.cjs),
+shaders started side by side without three.js's per-shader error question (?debug=1 keeps it), the crash site loaded
+after the start area with its two lights made at the start, the tour's route planning and two street legs, and the
+hardware meter's Windows path. Left out: the objective pointer and alien tally (the story's line does that now) and the
+afternoon's ship-collision fix (0.5.0's crater has its own).
+Checks, in a desktop browser with software graphics: run-tests 11/11, crash, story, grade, npcs PASS. health (1 fail)
+and weapon (2 fails) fail on this computer on untouched main too (3 and 2), and pass on GitHub. The tour on the owner's
+graphics card (RTX 3060, full screen, High): all ten legs arrive. Frame rate at the same three spots, main against this:
+hall 46.4-47.7 against 47.0-51.8, street 39.9-44.7 against 44.1-44.4, crash site 46.6-46.8 against 46.8-47.7. Not tried on
+a phone. No new check was added.
+Grade: 96% (asked 20, safe 18: two checks red here that are red on main here too, smooth 15, owner 9: one new setting on the card, clear 10, house 10; body and rules left out: no control changes)

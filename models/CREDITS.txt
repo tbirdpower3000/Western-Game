@@ -17,3 +17,7 @@ Animation Library" (Standard, free) by Quaternius (https://quaternius.itch.io/un
 
 The tailors that made them are kept with the asset-pipeline skill (.claude/skills/asset-pipeline/tailor/: outfits.html
 for the figures, tailor.html for the animations).
+
+tex/: the pictures (textures) of cowboy.glb and the people's files, taken out of each file and kept once each, named by
+their contents (scripts/split-glb-textures.cjs, 3 Dec 2026), so a browser downloads each picture once. They are the same
+pictures from the packs above (Quaternius, CC0 1.0); nothing in them was changed.

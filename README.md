@@ -5,7 +5,7 @@ the western genre: its town, people and story are its own.
 
 **Play:** https://tbirdpower3000.github.io/Western-Game/ (from VR Portal: https://tbirdpower3000.github.io/VR-Portal/)
 
-**Status:** version 0.5.1: the first chapter of the story. You are Wade Callahan; three nights ago a light came down
+**Status:** version 0.5.2: the first chapter of the story, through a day and a night. You are Wade Callahan; three nights ago a light came down
 east of town, and in the morning your wife Eliza was gone. The Brass Lantern saloon, a town street with real buildings,
 signs and townsfolk, and a desert with a crashed spacecraft guarded by hostile aliens. A desktop
 game, for a keyboard and mouse. Checked in a desktop browser; not yet tried on a phone or a graphics card.
@@ -13,11 +13,14 @@ game, for a keyboard and mouse. Checked in a desktop browser; not yet tried on a
 ## Play
 
 - Computer: W A S D to move, Shift to run, Space to jump, the mouse to look (click the view to hold it), the wheel to
-  come closer; Esc for the start card.
+  come closer. Play goes full screen; Esc leaves it and shows the start card.
 - The revolver: right mouse button or Q to draw and aim, left button to fire, R to reload (six rounds).
 - E talks to people and picks things up; the line at the top of the screen says what to do next. Five cylinders at
   the top left are Wade's grit: the aliens' blows take it, and it comes back with rest.
-- G changes the colour look (Technicolor, Dusty 70s, Off), C turns on the cinematic camera, M mutes the sound.
+- G changes the colour look (Technicolor, Dusty 70s, Off), C turns on the cinematic camera, N moves the clock on three
+  hours, M mutes the sound.
+- Time of day (on the start card): turning (a whole day in 24 minutes), or held at morning, noon, late afternoon, sunset
+  or night.
 - Graphics: Auto (the default) starts at Ultra and steps down if pictures come slowly, or up if there is room; Ultra,
   High, Medium and Low by hand. High and Ultra draw at least 1920 pixels across.
 
@@ -49,6 +52,13 @@ Chapter two: following the trail into the cliffs. Then a bounty board, salvage f
 
 ## Versions
 
+- **0.5.2** (3 Dec 2026): day and night, and a town that feels lived in. The sun crosses the sky and sets; at night the
+  moon lights the street, stars come out, the lanterns and shop windows glow and crickets sing, with now and then a
+  coyote or an owl far off. On screen: the six rounds of the revolver, the time and the way you face, and a mark when a
+  shot lands. Tumbleweeds roll down the street, dust rises when you run or land, and boot prints stay in the dirt for a
+  while. Play goes full screen. It loads faster: the characters share one copy of their clothing and skin pictures
+  (34.9 MB of character files became 12.7 MB plus 4.3 MB shared), shaders are built side by side, and the crash site
+  loads after the start area. Measured on a desktop computer only; a phone has not been tried.
 - **0.5.1** (3 Dec 2026): the Brass Lantern's outside rebuilt as a weathered building: painted lap siding, trim,
   shutters, a cornice and stepped false front, a braced porch under a shingled roof with a balcony railing, and wall lanterns.
 - **0.5.0** (3 Dec 2026): chapter one of the story, "The Light East of Town": talk to the barman, read the missing

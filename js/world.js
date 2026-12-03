@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { Sky } from 'three/addons/objects/Sky.js';
-import * as TX from './textures.js?v=0.5.1';
+import * as TX from './textures.js?v=0.5.2';
 
 export function buildWorld(scene, renderer, q) {
   const solid = [], walk = [], byMat = new Map(), M = {};
@@ -184,5 +184,5 @@ export function buildWorld(scene, renderer, q) {
       sun.target.position.set(p.x, 0, p.z); sun.position.copy(sunDir).multiplyScalar(80).add(sun.target.position); }
   }
   const setShadows = (size) => { sun.shadow.mapSize.set(size, size); if (sun.shadow.map) { sun.shadow.map.dispose(); sun.shadow.map = null; } };
-  return { solid, walk, update, sun, lights, doors, setShadows, spawn: new THREE.Vector3(-4.2, 0, 2.2), spawnYaw: Math.PI * 0.75, size: { X0, X1, Z0, Z1, UP } };
+  return { solid, walk, update, sun, sunDir, lights, doors, setShadows, spawn: new THREE.Vector3(-4.2, 0, 2.2), spawnYaw: Math.PI * 0.75, size: { X0, X1, Z0, Z1, UP } };
 }

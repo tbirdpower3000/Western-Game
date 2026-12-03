@@ -202,7 +202,12 @@ export async function setup(ctx) {
   }
 
   // ---- lights: a flicker of warm fire and teal glow where the hull went in ----
-  const fire = new THREE.PointLight(0xff9a45, 3, 30, 1.6), teal = new THREE.PointLight(0x28f0cf, 3, 26, 1.8);
+  // (0.4.1) the two lights made at the start by main.js (world.spare), taken over, so loading this site later does not make
+  // every lit material build its shader again; new ones if this part is loaded on its own
+  const spare = world.spare && world.spare.crashLights, mkL = (i) => (spare && spare[i]) || new THREE.PointLight();
+  const fire = mkL(0), teal = mkL(1);
+  fire.color.set(0xff9a45); fire.intensity = 3; fire.distance = 30; fire.decay = 1.6;
+  teal.color.set(0x28f0cf); teal.intensity = 3; teal.distance = 26; teal.decay = 1.8;
   fire.position.set(K.x, GROUND + 1.2, K.z); teal.position.copy(shipC).add(new THREE.Vector3(2, 1.5, 3)); site.add(fire, teal);
 
   // ---- smoke: sprites, rising, widening, fading. One off the hull, and a tall column that can be seen from town ----

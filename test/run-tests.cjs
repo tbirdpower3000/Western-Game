@@ -8,10 +8,11 @@ const results = []; const ok = (name, pass, got) => { results.push(!!pass); cons
 (async () => {
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const browser = await chromium.launch({ headless: !process.env.CC_GPU, args: [...(process.env.CC_GPU === 'win' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : process.env.CC_GPU === 'mac' ? ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'])] });
-  const page = await (await browser.newContext({ viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 })).newPage(), errors = [];
+  const page = await (await browser.newContext({ ...(process.env.CC_GPU ? { viewport: null } : { viewport: { width: 960, height: 540 }, deviceScaleFactor: 1 }) })).newPage(), errors = [];
+  if (process.env.CC_GPU) { const c = await page.context().newCDPSession(page); const { windowId } = await c.send('Browser.getWindowForTarget'); await c.send('Browser.setWindowBounds', { windowId, bounds: { windowState: 'fullscreen' } }); await page.waitForTimeout(500); } /* (on the graphics card the window fills the screen; Playwright ignores --start-fullscreen) */
   page.on('pageerror', (e) => errors.push(e.message)); page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
   await page.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} }); /* (Low in the checks: on GitHub's machine, software graphics drew a picture only every half second at Medium; the pictures are taken at High) */
-  await page.goto('http://127.0.0.1:' + server.address().port + '/', { waitUntil: 'load' });
+  await page.goto('http://127.0.0.1:' + server.address().port + '/?cycle=0', { waitUntil: 'load' });
   await page.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 20, null, { timeout: 60000 });
   const ev = (fn, a) => page.evaluate(fn, a), wait = (ms) => page.waitForTimeout(ms);
   const s0 = await ev(() => { const F = window.__frontier; return { ver: F.VERSION, frames: F.S.frames, q: F.quality, solid: F.world.solid.length, walk: F.world.walk.length, calls: F.renderer.info.render.calls, tris: F.renderer.info.render.triangles }; });
