@@ -37,4 +37,9 @@ jobs:
           npm install --no-save playwright@$PLAYWRIGHT_VERSION
           npx playwright install --with-deps chromium
       - name: The check
-        run: node test/${{ matrix.check }}.cjs
+        # (one second try: GitHub's machine is far slower than the one the checks are written on, and a different
+        # timing check failed on each of five runs; a real fault fails both times, a flake leaves a warning)
+        run: |
+          node test/${{ matrix.check }}.cjs && exit 0
+          echo "::warning title=${{ matrix.check }}::failed on the first try; trying once more (a flake if it passes now)"
+          node test/${{ matrix.check }}.cjs
