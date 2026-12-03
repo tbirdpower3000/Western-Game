@@ -23,7 +23,7 @@ const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok 
   await shot({ x: -6, y: 1, z: -5 }); await wait(300); s = await S();
   ok('a shot before any gesture makes no sound and starts nothing', !s.started && s.ctxState === 'none' && s.shots === 0 && s.shotStops === 0, JSON.stringify([s.started, s.shots, s.shotStops]));
   ok('the tune is 16 bars, original notes in code, about 30 s a pass', s.tune.bars === 16 && s.tune.notes > 150 && s.tune.seconds > 28 && s.tune.seconds < 45, JSON.stringify(s.tune));
-  await p.click('#play', { noWaitAfter: true, timeout: 120000 }); await wait(800); s = await S();
+  await p.click('#play', { noWaitAfter: true, timeout: 120000 }); await p.waitForFunction(() => { const s = window.__frontierSound; return s.ctxState === 'running' && s.playing && s.master > 0.5; }, null, { timeout: 60000, polling: 250 }).catch(() => {}); /* (wait for it, not 0.8 s: slow machines) */ s = await S();
   ok('after the Play click the audio context runs and the master is up', s.started && s.ctxState === 'running' && s.playing && s.master > 0.5, JSON.stringify([s.started, s.ctxState, s.playing, s.master]));
   // the piano: near and inside it is loud and bright; outside it is quieter and low-passed at 1.5 kHz
   await ev(() => { const F = window.__frontier; F.player.position.set(5.5, 0, 4.5); F.player.state.vel.set(0, 0, 0); }); await wait(1500); const near = await S();
@@ -48,7 +48,7 @@ const res = []; const ok = (n, p, g) => { res.push(!!p); console.log((p ? '  ok 
   ok('running makes steps too (quicker than a walk)', runSteps >= 2 && runRate > (bb.steps.dirt - 0 > 0 ? 0 : 0), JSON.stringify({ runSteps, runRate: +runRate.toFixed(2) }));
   ok('some steps carry a spur jingle (not all)', bb.spurs >= 1 && bb.spurs < bb.steps.plank + bb.steps.dirt, JSON.stringify([bb.spurs, bb.steps]));
   // the half-doors creak when they swing
-  a = await S(); await ev(async () => { const F = window.__frontier; F.player.position.set(0, 0, 8.5); const d = F.world.doors; for (let i = 0; i < 12; i++) { d.forEach((x) => { x.a = (i % 2 ? 1 : -1) * 1.2; }); await new Promise((r) => setTimeout(r, 70)); } }); bb = await S();
+  a = await S(); await ev(async () => { const F = window.__frontier; F.player.position.set(0, 0, 8.5); const d = F.world.doors; const c0 = window.__frontierSound.creaks, f = F.S; for (let i = 0; i < 40 && window.__frontierSound.creaks <= c0; i++) { d.forEach((x) => { x.a = (i % 2 ? 1 : -1) * 1.2; }); const n = f.frames; while (f.frames < n + 2) await new Promise((r) => setTimeout(r, 30)); } }); /* (each swing held for two pictures, not 70 ms: a slow machine may draw none in that time) */ bb = await S();
   ok('the half-doors creak when they swing', bb.creaks > a.creaks, JSON.stringify([a.creaks, bb.creaks]));
   // M mutes, remembered
   await p.keyboard.press('m'); await wait(400); let m = await S(); const stored = await ev(() => localStorage.getItem('copperCreek:mute'));

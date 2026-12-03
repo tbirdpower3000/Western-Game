@@ -124,3 +124,5 @@ Third GitHub run: two more. The automatic reload is now waited for (it starts on
 later on a slow machine). The walk's report showed the camera turned 1.2 rad mid-walk on GitHub: most likely the
 mouse move the pointer lock sends when it takes hold late, and one half-second picture then carried him 1.3 m sideways
 into a chair. During the walk, mouse moves are now kept away from the game and counted. Here: weapon 33/33, run-tests 11/11.
+Fourth GitHub run: 13 of 14; the sound check waited 0.8 s for the sound to start and 70 ms per door swing. It now waits
+for the sound to run, and holds each swing for two pictures. Here: sound PASS.
