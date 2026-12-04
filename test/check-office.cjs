@@ -28,7 +28,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   ok('one light, six wanted posters, the story notice still on the front', o.light === 1 && o.posters === 6 && o.notice, JSON.stringify([o.light, o.posters, o.notice]));
   const walk = (sx, sz, yaw, ms, stopZ) => p.evaluate(async ([sx, sz, yaw, ms, stopZ]) => { const F = window.__frontier, P = F.player, wait = (t) => new Promise((r) => setTimeout(r, t));
     P.position.set(sx, -0.5, sz); P.state.vel.set(0, 0, 0); P.cam.yaw = yaw; await wait(300); P.input.fwd = 1; const f0 = F.S.frames, t0 = performance.now();
-    while ((performance.now() - t0 < ms || F.S.frames - f0 < 60) && performance.now() - t0 < 150000 && P.position.z < stopZ) await wait(50);
+    while ((performance.now() - t0 < ms || F.S.frames - f0 < 60) && performance.now() - t0 < 150000 && P.position.z < stopZ) { P.cam.yaw = yaw; await wait(50); } /* (held each step, as the tour does: on GitHub's slower machine he drifted 6 m off line) */
     P.input.fwd = 0; await wait(200); return { x: +P.position.x.toFixed(2), y: +P.position.y.toFixed(2), z: +P.position.z.toFixed(2) }; }, [sx, sz, yaw, ms, stopZ]);
   const dx = o.O.door.x, sz = o.O.inside.z;
   const w = await walk(dx, 20.5, Math.PI, 7000, sz + 0.5);

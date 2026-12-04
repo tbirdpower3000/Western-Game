@@ -58,10 +58,12 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   ok('walkers walk (Walk_Loop) slowly along the porches, never through the saloon door', wk.seen.includes('Walk_Loop') && wk.moved.every((m) => m > 1) && wk.door === 0 && wk.maxStep < 0.6, JSON.stringify(wk));
   // the barman: talks now and then; turns to face the player within 4 m
   const bm = await ev(async () => { const F = window.__frontier, P = F.player, q = F.world.npcs.list.find((x) => x.role === 'barman'), seen = new Set(), sl = (t) => new Promise((r) => setTimeout(r, t));
-    const y0 = q.yaw; P.position.set(-5.0, 0, 4.4); P.state.vel.set(0, 0, 0); for (let i = 0; i < 12; i++) { await sl(250); seen.add(q.clip()); }
+    // (0.6.0) waits in game time, not the clock: on GitHub's slower machine 3 s of clock was not 3 s of game
+    const gt = async (sec, each) => { const t0 = F.S.t, c0 = performance.now(); while (F.S.t - t0 < sec && performance.now() - c0 < 30000) { await sl(50); if (each) each(); } };
+    const y0 = q.yaw; P.position.set(-5.0, 0, 4.4); P.state.vel.set(0, 0, 0); await gt(3, () => seen.add(q.clip()));
     const want = Math.atan2(P.position.x - q.root.position.x, P.position.z - q.root.position.z), err = Math.abs(Math.atan2(Math.sin(want - q.yaw), Math.cos(want - q.yaw)));
-    q.t = 99; await sl(600); seen.add(q.clip()); q.t = 99; await sl(600); seen.add(q.clip());
-    P.position.set(2, 0, 4.4); await sl(3000); const back = Math.abs(Math.atan2(Math.sin(q.yaw - Math.PI / 2), Math.cos(q.yaw - Math.PI / 2)));
+    q.t = 99; await gt(0.6, () => seen.add(q.clip())); q.t = 99; await gt(0.6, () => seen.add(q.clip()));
+    P.position.set(2, 0, 4.4); await gt(3); const back = Math.abs(Math.atan2(Math.sin(q.yaw - Math.PI / 2), Math.cos(q.yaw - Math.PI / 2)));
     return { y0, near: q.yaw, err: +err.toFixed(2), back: +back.toFixed(2), seen: [...seen] }; });
   ok('the barman turns to face a player within 4 m, and back to the room when he leaves', bm.err < 0.25 && bm.back < 0.15, JSON.stringify(bm));
   ok('the barman idles (Idle_Loop) and now and then talks (Idle_Talking_Loop)', bm.seen.includes('Idle_Loop') && bm.seen.includes('Idle_Talking_Loop'), JSON.stringify(bm.seen));
