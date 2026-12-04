@@ -1,0 +1,13 @@
+dressing.glb (about 280 KB, under 3,500 triangles): small props for the street of Copper Creek (js/features/dressing.js).
+
+Made by Kenney (https://kenney.nl), CC0 1.0 Universal (public domain): https://creativecommons.org/publicdomain/zero/1.0/
+  - "Pirate Kit" 2.1: barrel, crate, crate with bottles, chest, bottle, cannon, shovel, wooden planks, two sand rocks.
+    (License-Kenney-Pirate-Kit.txt)
+  - "Retro Fantasy Kit" 2.0: small barrel, small crate, roped crate, wooden fence, ladder, pulley with crate.
+    (License-Kenney-Retro-Fantasy-Kit.txt)
+
+Changed for the game: the pieces picked out of the kits' own files and packed into one file (scripts/pack-dressing.cjs),
+each as a node named after the piece; the pictures (textures) kept once each, the tangents taken out, the materials made
+plain (no metal, fully rough). The shapes are Kenney's. In the game the pieces are scaled to a person's size (Kenney's
+barrels and crates are chunky), and their colour pictures are pushed toward the town's weathered wood and iron when the
+game loads (less colour, warmer, darker, a little grain); nothing of that is saved in the file.

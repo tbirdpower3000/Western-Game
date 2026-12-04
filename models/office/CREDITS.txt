@@ -1,0 +1,12 @@
+office.glb (about 87 KB, 1,416 triangles) holds the furniture of the sheriff's office in Copper Creek.
+
+From "Furniture Kit" (2.0) by Kenney, https://kenney.nl (www.kenney.nl/assets/furniture-kit)
+Licence: CC0 1.0 Universal (public domain), see LICENSE-Kenney-Furniture-Kit.txt.
+
+Pieces used: desk, chair, bookcaseOpen, books, sideTableDrawers, coatRackStanding, rugRectangle, paneling, bench.
+
+Changed for the game: the nine pieces packed into one file, one object each, named desk, chair, bookcase, books,
+sideTable, coatRack, rug, paneling, bench; each set on its foot at its middle and scaled to real size in metres (twice
+the kit's size, so a desk is 0.77 m high and a chair's seat 0.48 m; the coat rack 2.2 times, the rug 1.8 times); parts
+of one colour joined; texture coordinates dropped; the kit's bright flat colours replaced by the town's weathered wood,
+dark iron and faded cloth. The game darkens them towards the floor and tints some pieces further.

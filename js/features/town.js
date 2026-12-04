@@ -37,6 +37,11 @@ const BUILDINGS = [
 // the ground-floor walls in the kit's own frame (front +z), measured from the pack's wall pieces: the porches stay
 // outside them, to be walked on [x0, z0, x1, z1]; a model not listed uses the box saved in the kit
 const WALLS = { house: [-3.43, -3.49, 3.43, 1.39], sheriff: [-5.24, -4.5, 3.1, 2.46], store: [-3.27, -5.08, 5.26, 3.1] };
+// a door a person can walk through (the sheriff's office, js/features/office.js): the door slab and its frame in the kit's
+// own frame, [x0, x1, y0, y1, z0, z1]. Its triangles are cut from this building's own copy of the meshes (the assay office
+// shares the model and keeps its door), and the wall's box becomes boxes with a gap there
+const DOORS = { sheriff: [-2.46, -1.16, 0.7, 3.01, 2.3, 2.5] };
+const WALL_T = 0.12; /* (the thickness of a wall's box, from the outside in) */
 // [model, x, z, turn (radians), y lift, solid?, tilt: [roll about its length, about its width] (then set down on the dirt)]
 const PROPS = [
   ['rail', -19.4, 21.2, 0, 0, true], ['rail', -8.7, 21.2, 0, 0, true], ['rail', 13.8, 21.2, 0, 0, true], ['rail', 27.0, 21.2, 0, 0, true],
@@ -109,10 +114,23 @@ export async function setup(ctx) {
     b.rotation.y = face > 0 ? 0 : Math.PI; const z = edge - face * size.max.z; b.position.set(x, GROUND - SINK, z); dress(b); root.add(b); b.updateMatrixWorld(true);
     // the kit's boxes into the world: walls solid from the dirt up, the whole footprint a deck to stand on
     const toWorld = (bx) => { const w = bx.clone().applyMatrix4(b.matrixWorld); return w; };
-    const wall = toWorld(body); wall.min.y = GROUND - 0.2; world.solid.push(wall);
+    const wall = toWorld(body); wall.min.y = GROUND - 0.2;
+    const dr = DOORS[name], extra = {};
+    if (dr) { // the door: cut from this building's meshes, and a gap in the wall boxes
+      b.traverse((m) => { if (!m.isMesh) return; const g = m.geometry, P = g.attributes.position, I = g.index ? g.index.array : null, n = I ? I.length : P.count, keep = [];
+        const inD = (i) => { const x = P.getX(i), y = P.getY(i), zz = P.getZ(i); return x >= dr[0] && x <= dr[1] && y >= dr[2] && y <= dr[3] && zz >= dr[4] && zz <= dr[5]; };
+        let cut = 0; for (let t = 0; t < n; t += 3) { const p0 = I ? I[t] : t, p1 = I ? I[t + 1] : t + 1, p2 = I ? I[t + 2] : t + 2; if (inD(p0) && inD(p1) && inD(p2)) cut++; else keep.push(p0, p1, p2); }
+        if (cut) { const ng = g.clone(); ng.setIndex(keep); ng.computeBoundingBox(); ng.computeBoundingSphere(); m.geometry = ng; } });
+      const xa = v.set(dr[0], 0, 0).applyMatrix4(b.matrixWorld).x, xb = v.set(dr[1], 0, 0).applyMatrix4(b.matrixWorld).x, d0 = Math.min(xa, xb), d1 = Math.max(xa, xb);
+      const seg = (x0, z0, x1, z1) => world.solid.push(new THREE.Box3(new THREE.Vector3(x0, wall.min.y, z0), new THREE.Vector3(x1, wall.max.y, z1)));
+      const fz = face < 0 ? wall.min.z : wall.max.z - WALL_T, bz = face < 0 ? wall.max.z - WALL_T : wall.min.z;
+      seg(wall.min.x, wall.min.z, wall.min.x + WALL_T, wall.max.z); seg(wall.max.x - WALL_T, wall.min.z, wall.max.x, wall.max.z); seg(wall.min.x, bz, wall.max.x, bz + WALL_T);
+      seg(wall.min.x, fz, d0, fz + WALL_T); seg(d1, fz, wall.max.x, fz + WALL_T);
+      extra.door = { x0: +d0.toFixed(3), x1: +d1.toFixed(3), z: face < 0 ? wall.min.z : wall.max.z };
+    } else world.solid.push(wall);
     const deck = toWorld(size); deck.min.y = GROUND - 0.2; deck.max.y = GROUND - SINK + size.min.y + 0.749 * 1; world.walk.push(deck);
-    b.userData = { front: new THREE.Vector3(x, GROUND, edge), face, width: size.max.x - size.min.x, model };
-    info.buildings.push({ name, model, x, z: +z.toFixed(2), face, wall: [wall.min.toArray(), wall.max.toArray()].map((a) => a.map((n) => +n.toFixed(2))), deckTop: +deck.max.y.toFixed(2), height: +(size.max.y - size.min.y).toFixed(2) });
+    b.userData = Object.assign(extra, { front: new THREE.Vector3(x, GROUND, edge), face, width: size.max.x - size.min.x, model });
+    info.buildings.push({ name, model, x, z: +z.toFixed(2), face, wall: [wall.min.toArray(), wall.max.toArray()].map((a) => a.map((n) => +n.toFixed(2))), deckTop: +deck.max.y.toFixed(2), door: extra.door || null, height: +(size.max.y - size.min.y).toFixed(2) });
     info.solid++; info.walk++;
   }
   // ---- the street props ----

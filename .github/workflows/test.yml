@@ -19,7 +19,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        check: [run-tests, check-town, check-signs, check-saloon, check-saloon-front, check-scenery, check-crash, check-npcs, check-weapon, check-jump, check-sound, check-cinema, check-grade, check-health, check-story]
+        check: [run-tests, check-town, check-signs, check-saloon, check-saloon-front, check-scenery, check-crash, check-npcs, check-weapon, check-jump, check-sound, check-cinema, check-grade, check-health, check-story, check-office, check-law, check-dressing]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

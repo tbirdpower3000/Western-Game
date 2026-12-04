@@ -7,9 +7,9 @@ export function setup(ctx) {
   const pos = new Float32Array(N * 3), size = new Float32Array(N), alpha = new Float32Array(N), geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('aSize', new THREE.BufferAttribute(size, 1)); geo.setAttribute('aAlpha', new THREE.BufferAttribute(alpha, 1));
   geo.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e5);
-  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uScale: { value: 600 }, uLight: { value: 1 }, uCol: { value: new THREE.Color(0xe8d6b4) } },
+  const mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { uScale: { value: 600 }, uLight: { value: 1 }, uCol: { value: new THREE.Color(0x8f7a5c) } }, /* (0.6.0: the dirt's own tan, darker: drawn unlit and outside the tone mapping, the cream it was read as a glowing disc on the street) */
     vertexShader: 'attribute float aSize; attribute float aAlpha; uniform float uScale; varying float vA; void main(){ vec4 mv = modelViewMatrix * vec4(position,1.0); gl_Position = projectionMatrix * mv; gl_PointSize = clamp(aSize * uScale / max(0.1, -mv.z), 0.0, 160.0); vA = aAlpha; }',
-    fragmentShader: 'uniform vec3 uCol; uniform float uLight; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = vA * smoothstep(1.0, 0.15, d); if (a < 0.004) discard; gl_FragColor = vec4(uCol * uLight, a); }' });
+    fragmentShader: 'uniform vec3 uCol; uniform float uLight; varying float vA; void main(){ float d = length(gl_PointCoord - 0.5) * 2.0; float a = vA * 0.7 * smoothstep(1.0, 0.15, d); if (a < 0.004) discard; gl_FragColor = vec4(uCol * uLight, a); }' });
   const pts = new THREE.Points(geo, mat); pts.frustumCulled = false; pts.userData.noHit = true; pts.name = 'dust'; scene.add(pts);
   const pool = []; for (let i = 0; i < N; i++) pool.push({ age: 9, life: 1, vx: 0, vy: 0, vz: 0, s0: 0.3, s1: 0.6, a0: 0.3 });
   let next = 0, foot = 0, step = 0, lands = J ? J.lands : 0, side = 1; const state = { puffs: 0, rings: 0 }, sz = new THREE.Vector2();

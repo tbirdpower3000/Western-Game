@@ -5,7 +5,7 @@ the western genre: its town, people and story are its own.
 
 **Play:** https://tbirdpower3000.github.io/Western-Game/ (from VR Portal: https://tbirdpower3000.github.io/VR-Portal/)
 
-**Status:** version 0.5.2: the first chapter of the story, through a day and a night. You are Wade Callahan; three nights ago a light came down
+**Status:** version 0.6.0: the first chapter of the story, through a day and a night. You are Wade Callahan; three nights ago a light came down
 east of town, and in the morning your wife Eliza was gone. The Brass Lantern saloon, a town street with real buildings,
 signs and townsfolk, and a desert with a crashed spacecraft guarded by hostile aliens. A desktop
 game, for a keyboard and mouse. Checked in a desktop browser; not yet tried on a phone or a graphics card.
@@ -17,6 +17,10 @@ game, for a keyboard and mouse. Checked in a desktop browser; not yet tried on a
 - The revolver: right mouse button or Q to draw and aim, left button to fire, R to reload (six rounds).
 - E talks to people and picks things up; the line at the top of the screen says what to do next. Five cylinders at
   the top left are Wade's grit: the aliens' blows take it, and it comes back with rest.
+- The law: the townsfolk can be shot, and anyone who sees it runs to the sheriff's office across the street. Once a
+  witness gets there the sheriff comes after you; stay out of his sight for 45 seconds and he gives up. Shoot a witness
+  before they reach him and nobody tells. Black out while wanted and you wake in his cell. The line under the story's
+  says what the law is doing. The dead are back in the morning.
 - G changes the colour look (Technicolor, Dusty 70s, Off), C turns on the cinematic camera, N moves the clock on three
   hours, M mutes the sound.
 - Time of day (on the start card): turning (a whole day in 24 minutes), or held at morning, noon, late afternoon, sunset
@@ -52,6 +56,15 @@ Chapter two: following the trail into the cliffs. Then a bounty board, salvage f
 
 ## Versions
 
+- **0.6.0** (3 Dec 2026): the law. The sheriff's office across the street can be walked into: a desk, a rifle rack, a
+  stove, wanted posters and a jail cell with a barred door. Townsfolk can be killed; witnesses run to the sheriff, and
+  only when one reaches him does he come out (after a few seconds to take up his gun), hunt you, and shoot. He loses
+  you after 45 seconds out of sight; a blackout while wanted ends in his cell. He can be shot too, and a new sheriff
+  comes the next morning, as do the townsfolk who died. The barman cannot be killed while the story still needs him.
+  The office is furnished from Kenney's Furniture Kit (desk, chairs, bookcases, a bench), panelled in planks under a
+  beamed ceiling and lit by oil lamps; the street gains crates, barrels, a chest, an old cannon, a hoist, plank piles and
+  rail fences from Kenney's Pirate and Retro Fantasy kits, all toned to the town's weathered wood. Bodies stay down (they
+  used to float back up), the sheriff wears one hat, and the camera stays inside a room you are in.
 - **0.5.2** (3 Dec 2026): day and night, and a town that feels lived in. The sun crosses the sky and sets; at night the
   moon lights the street, stars come out, the lanterns and shop windows glow and crickets sing, with now and then a
   coyote or an owl far off. On screen: the six rounds of the revolver, the time and the way you face, and a mark when a
@@ -100,5 +113,7 @@ Universal Animation Library (quaternius.com), CC0 1.0, dressed with its Modular 
 (`models/CREDITS.txt`). Town: buildings from "CC0 Asset Pack - Old West Town" by NaiveGoblin and street props from "Low
 poly CC0: Western Objects Pack" by Lucian Pavel, CC0 1.0 (`models/town/CREDITS.txt`). Scenery: rocks, cliffs, plants and
 the sky from Poly Haven, CC0 1.0 (`models/scenery/CREDITS.txt`). The spacecraft and aliens: Quaternius's Ultimate Space
-Kit and Ultimate Spaceships, CC0 1.0 (`models/space/CREDITS.txt`). Sign lettering: Rye, SIL Open Font License
+Kit and Ultimate Spaceships, CC0 1.0 (`models/space/CREDITS.txt`). The sheriff's office furniture: Kenney's Furniture
+Kit (kenney.nl), CC0 1.0 (`models/office/CREDITS.txt`). The street's crates, barrels, chest, cannon, hoist and fences: Kenney's
+Pirate Kit and Retro Fantasy Kit (kenney.nl), CC0 1.0 (`models/dressing/CREDITS.txt`). Sign lettering: Rye, SIL Open Font License
 (`fonts/OFL.txt`). Everything else, including all sound, is made in code.

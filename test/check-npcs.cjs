@@ -12,7 +12,7 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
   /* (a 404 counts, except another feature's module not yet written, and models/people/ while those figures are still being made) */
   p.on('response', (r) => { if (r.status() >= 400) { const u = r.url(); if (!/\/js\/features\/(?!npcs\.js)[a-z]+\.js/.test(u) && !/\/models\/people\//.test(u)) errs.push(r.status() + ' ' + u.replace(/^https?:\/\/[^/]+/, '')); } });
   await p.addInitScript(() => { try { localStorage.clear(); localStorage.setItem('copperCreek:quality', '"low"'); } catch (e) {} });
-  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=npcs', { waitUntil: 'load' });
+  await p.goto('http://127.0.0.1:' + server.address().port + '/?only=town,npcs,story', { waitUntil: 'load' });
   await p.waitForFunction(() => window.__frontier && window.__frontier.S.frames > 5, null, { timeout: 120000 });
   await p.evaluate(() => window.__frontier.featuresReady);
   const ev = (f, a) => p.evaluate(f, a), wait = (ms) => p.waitForTimeout(ms);
@@ -114,6 +114,67 @@ let fails = 0; const ok = (n, p, got) => { if (!p) fails++; console.log((p ? '  
     return { mid, dur, back: [+face(T[0], T[1]).toFixed(2), +face(T[1], T[0]).toFixed(2)], talking: T.filter((q) => q.clip() === 'Idle_Talking_Loop').length, talkingAfter: talkingAfter.slice(0, 3) }; });
   ok('the sky: the two street talkers stop, turn to the crash site (atan2(75 - x, -75 - z)) and hold Idle_Loop; the stare is under 4 s', sk.mid && sk.mid.err.every((x) => x < 0.1) && sk.mid.clips.every((c) => c === 'Idle_Loop') && sk.dur > 2.5 && sk.dur < 4, JSON.stringify([sk.mid, sk.dur]));
   ok('the sky: then they turn back to face each other and the talking resumes with one of them talking', sk.back.every((x) => x < 0.2) && sk.talking === 1, JSON.stringify([sk.back, sk.talking, sk.talkingAfter]));
+  // ---- the law: killing, witnesses, reports (docs/law-contract.md) ----
+  await ev(() => { const F = window.__frontier, N = F.world.npcs, THREE = F.THREE, P = F.player, L = window.__L = { log: [], sl: (t) => new Promise((r) => setTimeout(r, t)) };
+    for (const n of ['cc-npc-down', 'cc-witness', 'cc-crime-reported']) addEventListener(n, (e) => L.log.push({ n, t: N.time, d: e.detail }));
+    L.gw = async (sec, stop) => { const t = N.time, w = Date.now() + 240000; while (N.time - t < sec && !(stop && stop()) && Date.now() < w) await L.sl(40); };
+    L.by = (name, role) => N.list.find((q) => q.name === name && (!role || q.role === role));
+    L.count = (n) => L.log.filter((x) => x.n === n).length;
+    L.shoot = (f, t, dist) => { const dir = new THREE.Vector3(t[0] - f[0], t[1] - f[1], t[2] - f[2]).normalize(); window.dispatchEvent(new CustomEvent('cc-shot', { detail: { point: new THREE.Vector3(), object: null, distance: dist == null ? 100 : dist, origin: new THREE.Vector3(f[0], f[1], f[2]), dir, hit: false, face: null } })); };
+    L.tidy = async () => { N.debug.restoreAll(); await L.sl(200); N.list.forEach((q) => { q.reported = false; }); L.log.length = 0; P.position.set(2, 0, 4.4); P.state.vel.set(0, 0, 0); };
+    L.away = (keep) => N.list.forEach((q, i) => { if (!keep.includes(q)) q.root.position.set(400 + i * 3, 0, 400); }); });
+  // the barman is protected while the story is at its first step: a shot through him does not kill
+  const prot = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L, b = L.by('barman'), r = b.root.position, step = F.world.story.step;
+    L.shoot([r.x + 3, 1.2, r.z], [r.x, 1.0, r.z]); await L.gw(1.5); return { step, protectedNow: b.protected, alive: b.alive, state: b.state, downs: L.count('cc-npc-down'), clip: b.clip() }; });
+  ok('the barman does not die while story.step <= 1 (protected, a shot through him only makes him flinch)', prot.step <= 1 && prot.protectedNow === true && prot.alive === true && prot.state === '' && prot.downs === 0 && prot.clip !== 'Death01', JSON.stringify(prot));
+  // once the story is past its first step the barman can die like anyone
+  const bar2 = await ev(async () => { const F = window.__frontier, L = window.__L, b = L.by('barman'), r = b.root.position; F.world.story.set(2); const p0 = b.protected;
+    L.shoot([r.x + 3, 1.2, r.z], [r.x, 1.0, r.z]); await L.gw(0.5); const out = { p0, protectedNow: b.protected, alive: b.alive, state: b.state, clip: b.clip() }; F.world.story.set(1); return out; });
+  ok('with the story past step 1 the barman is not protected and a shot through him kills him', bar2.p0 === false && bar2.alive === false && bar2.state === 'down' && bar2.clip === 'Death01', JSON.stringify(bar2));
+  // a shot through a street person: he dies (Death01 plays once and holds), cc-npc-down; the other talker (clear line) runs and reports at the door
+  const k1 = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L, V = L.by('townsman', 'talk'), W = L.by('townswoman', 'talk'), r = V.root.position, vx = r.x, vz = r.z, seen = new Set(); L.log.length = 0;
+    L.shoot([vx, 1.2, vz - 6], [vx, 1.0, vz], 3); /* (stopped by something 3 m out: he is 6 m away) */
+    const spared = V.alive && L.count('cc-npc-down') === 0; await L.gw(0.3);
+    L.shoot([vx, 1.2, vz - 6], [vx, 1.0, vz]);
+    const at0 = { alive: V.alive, state: V.state, clip: V.clip(), downs: L.count('cc-npc-down') };
+    const t0 = N.time; let w0 = null, death = null; /* (one loop: the witness runs while the death is looked at) */
+    await L.gw(60, () => { seen.add(W.clip()); const t = N.time - t0; if (w0 == null && t > 0.4) w0 = V.act.Death01.time; if (!death && t > 3) death = { weight: +V.act.Death01.getEffectiveWeight().toFixed(2), time: +V.act.Death01.time.toFixed(2), dur: +V.act.Death01.getClip().duration.toFixed(2), clip: V.clip(), w0: +w0.toFixed(2) }; return !!death && L.count('cc-crime-reported') > 0; }); const ran = N.time - t0; await L.gw(1);
+    const down = L.log.find((x) => x.n === 'cc-npc-down').d, rep = L.log.find((x) => x.n === 'cc-crime-reported'), door = world_door(F);
+    return { spared, at0, death, down: { name: down.name, role: down.role, by: down.by, at: [+down.at.x.toFixed(1), +down.at.z.toFixed(1)], same: Math.hypot(down.at.x - vx, down.at.z - vz) < 0.2 }, witnesses: L.log.filter((x) => x.n === 'cc-witness').map((x) => x.d.witness.name + '/' + x.d.witness.role + '>' + x.d.victim.name),
+      wSeen: [...seen], reports: L.count('cc-crime-reported'), rep: rep && { victim: rep.d.victim.name, witness: rep.d.witness.name, at: rep.d.at, seenAt: rep.d.seenAt }, ran: +ran.toFixed(1), wState: W.state, wDist: +Math.hypot(W.root.position.x - door.x, W.root.position.z - door.z).toFixed(2), clipAfter: W.clip(), cap: V.capsule() };
+    function world_door(F) { return (F.world.office && F.world.office.door) || { x: -8.7, z: 20.6 }; } });
+  ok('a shot stopped by something in front (shot distance 3 m, he is 6 m off) does not kill', k1.spared, JSON.stringify(k1.at0));
+  ok('a shot through a street person kills him: alive false, state down, Death01 plays once and holds its last frame, cc-npc-down fires with name, role, at, by', k1.at0.alive === false && k1.at0.state === 'down' && k1.at0.clip === 'Death01' && k1.at0.downs === 1 && k1.down.role === 'talk' && k1.down.by === 'player' && k1.down.same && k1.death.clip === 'Death01' && k1.death.time > 0.5 && k1.death.weight > 0.9, JSON.stringify([k1.at0, k1.death, k1.down]));
+  ok('a witness in clear view (the other talker) shouts out cc-witness, runs (Jog_Fwd_Loop) and on reaching the office door fires cc-crime-reported { victim, witness, at, seenAt } once, then stays by the office, shaken (state report)', k1.witnesses.some((x) => /^townswoman\/talk>townsman/.test(x)) && k1.wSeen.includes('Jog_Fwd_Loop') && k1.reports === 1 && k1.rep && k1.rep.victim === 'townsman' && k1.rep.at && k1.rep.seenAt && k1.wState === 'report' && k1.wDist < 2.5 && k1.ran > 1, JSON.stringify(k1));
+  // a witness killed on the way reports nothing (everyone else sent far off, so he is the only one who saw)
+  const en = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L; await L.tidy();
+    const V = L.by('townsman', 'talk'), W = L.by('townswoman', 'talk'); L.away([V, W]); W.root.position.set(-0.6, W.root.position.y, 14.6); await L.sl(300); /* (off to the side of the line of fire: 2.7 m east of him) */
+    const vr = V.root.position; L.shoot([vr.x, 1.2, vr.z - 5], [vr.x, 1.0, vr.z]); const w0 = L.count('cc-witness');
+    await L.gw(1.2, () => W.state === 'flee' && W.clip() === 'Jog_Fwd_Loop'); await L.gw(0.5); const mid = { state: W.state, clip: W.clip(), moved: +Math.hypot(W.root.position.x + 0.6, W.root.position.z - 14.6).toFixed(2) };
+    const wr = W.root.position; L.shoot([wr.x + 4, 1.0, wr.z], [wr.x, 1.0, wr.z]);
+    const after = { alive: W.alive, state: W.state, clip: W.clip(), downs: L.count('cc-npc-down') }; await L.gw(25);
+    return { w0, mid, after, reports: L.count('cc-crime-reported'), witnessesAfter: L.count('cc-witness') - w0, wState: W.state }; });
+  ok('a witness who is shot on the way to the office reports nothing (no cc-crime-reported after 25 s)', en.w0 === 1 && en.mid.state === 'flee' && en.mid.moved > 0.5 && en.after.alive === false && en.after.state === 'down' && en.after.downs === 2 && en.reports === 0, JSON.stringify(en));
+  // nobody behind a wall sees it: the card players and the barman are inside the saloon, the killing is in the street
+  const wall = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L; await L.tidy();
+    const V = L.by('townsman', 'talk'), C = N.list.filter((q) => q.role === 'cards'), B = L.by('barman'), T2 = L.by('townswoman', 'talk'); L.away([V, T2, B, ...C]);
+    const vr = V.root.position; L.shoot([vr.x, 1.2, vr.z - 6], [vr.x, 1.0, vr.z]); await L.gw(0.5);
+    return { witnesses: L.log.filter((x) => x.n === 'cc-witness').map((x) => x.d.witness.name + '/' + x.d.witness.role), inside: [...C, B].map((q) => q.state), cards: C.map((q) => q.clip()) }; });
+  ok('a person behind a wall does not witness: the street killing is seen by the street talker (clear line) and by none of the barman and card players inside the saloon', wall.witnesses.length === 1 && wall.witnesses[0] === 'townswoman/talk' && wall.inside.every((s) => s === ''), JSON.stringify(wall));
+  // a body found later by a passer-by is reported, once
+  const body = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L; await L.tidy();
+    const V = L.by('townsman', 'talk'), W = L.by('townswoman', 'talk'); L.away([V]); const vr = V.root.position, vx = vr.x, vz = vr.z;
+    L.shoot([vx, 1.2, vz - 6], [vx, 1.0, vz]); await L.gw(2); const alone = { witnesses: L.count('cc-witness'), reports: L.count('cc-crime-reported') };
+    W.root.position.set(vx + 3, 0, vz - 1); W.state = ''; await L.gw(60, () => L.count('cc-crime-reported') > 0); await L.gw(4); /* (a passer-by comes within 6 m: not seen as a killing, a body) */
+    const a = { witnesses: L.log.filter((x) => x.n === 'cc-witness').map((x) => x.d.witness.name), reports: L.count('cc-crime-reported') };
+    const W2 = L.by('townsman', 'walk') || N.list.find((q) => q.role === 'walk'); W2.root.position.set(vx - 2, W2.root.position.y, vz - 1); await L.gw(6);
+    return { alone, a, reportsEnd: L.count('cc-crime-reported'), victim: V.reported }; });
+  ok('a body found by a passer-by within 6 m (clear line) is reported (cc-witness then cc-crime-reported), and a second passer-by does not report it again', body.alone.witnesses === 0 && body.alone.reports === 0 && body.a.witnesses.includes('townswoman') && body.a.reports === 1 && body.reportsEnd === 1 && body.victim === true, JSON.stringify(body));
+  // dawn: the dead are put back, alive, once the player is far off
+  const dawn = await ev(async () => { const F = window.__frontier, N = F.world.npcs, L = window.__L, V = L.by('townsman', 'talk'), h = V.home; await L.gw(1); const before = { alive: V.alive, state: V.state };
+    F.player.position.set(150, 0, 150); N.debug.morning(); await L.gw(60, () => N.list.every((q) => q.alive && !q.state)); await L.sl(500);
+    return { before, alive: V.alive, state: V.state, clip: V.clip(), off: +Math.hypot(V.root.position.x - h.x, V.root.position.z - h.z).toFixed(2), all: N.list.every((q) => q.alive && !q.state) }; });
+  ok('at dawn the dead and the shaken are put back at their places, alive, when the player is more than 25 m away', dawn.before.alive === false && dawn.alive === true && dawn.state === '' && dawn.off < 0.05 && dawn.all, JSON.stringify(dawn));
   ok('no page errors', errs.length === 0, errs.join('|'));
   console.log(fails ? 'FAIL (' + fails + ')' : 'PASS'); await b.close(); server.close(); process.exit(fails ? 1 : 0);
 })();

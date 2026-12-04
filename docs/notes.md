@@ -175,3 +175,31 @@ graphics card (RTX 3060, full screen, High): all ten legs arrive. Frame rate at 
 hall 46.4-47.7 against 47.0-51.8, street 39.9-44.7 against 44.1-44.4, crash site 46.6-46.8 against 46.8-47.7. Not tried on
 a phone. No new check was added.
 Grade: 96% (asked 20, safe 18: two checks red here that are red on main here too, smooth 15, owner 9: one new setting on the card, clear 10, house 10; body and rules left out: no control changes)
+
+
+## 3 Dec 2026: Copper Creek 0.6.0, the law: the sheriff, his office, witnesses
+
+The owner: "Let's make a sheriff his office ... have the sheriff come after us if we shoot the townspeople ... someone
+has to report it to him, or there's some time differential". Then, trying it: "the bodies floated up after they
+died", "the sheriff's building was transparent on the inside", "the sheriff is wearing 3 hats", "make this look good",
+and five Kenney kits he downloaded himself (all CC0).
+Three parts built side by side against docs/law-contract.md: npcs.js (townsfolk can be shot dead; witnesses with a
+clear line within 30 m run to the office along a planned route and report; a witness shot on the way reports nothing;
+bodies found later are reported once; the dead come back at dawn; the barman is protected while the story needs him),
+office.js (the sheriff's building made enterable: Kenney Furniture Kit desk, chairs, bookcases, side table, bench and
+coat rack, planked walls, a beamed ceiling measured under the building's own upper floor, a jail cell with a swinging
+barred door, posters, stove, gun rack, lamp light, dust in the daylight from the door; the camera kept inside the room),
+law.js (the sheriff: 4 s after a report he hunts, chases while he sees you, shoots at 25 m or less with a miss chance;
+45 s out of sight and he gives up; a blackout while wanted wakes you in his cell; 4 hits down him; a new one at dawn),
+and dressing.js (48 Kenney Pirate and Retro Fantasy pieces in the street, toned to the town's wood).
+Fixed while joining them: the hips' drift taken out of Death01 floated bodies back up (one of the library's "ground"
+axes is up: falls and jumps are now left whole, in npcs.js and law.js); world.office's yaw is the camera's, law.js read
+it as a body's (he faced the back wall, the player woke facing the cell wall); the witness line stayed after a report;
+the model's own hat plus a code hat (one kept, dyed); the landing dust drawn as a glowing cream disc.
+Checks (software graphics): run-tests 11/11; office, law, dressing, npcs (all of it, the dawn step too), town, story,
+crash PASS; the tour, every leg. Played through on the owner's RTX 3060 (game-sim, test/sim-law.json): a killing, a
+real witness reports, the sheriff hunts and hits, the cell and the release. Frame rate on the card (High, 1280 x 720,
+two runs): main 48.4 / 45.6 / 48.1 at the hall, street and by the office; this 44.7 / 38.3-41.3 / 41-44. Switching
+things off: the sheriff's figure about 2 fps, the street props about 2 fps, the office's light and every part's own
+work nothing measurable; not yet found why they cost that much. Not tried on a phone.
+Grade: 91% (asked 20, safe 20, smooth 7.5: about 10% fewer pictures a second in town, measured, cause not yet fixed, owner 10, clear 10, house 10; body and rules left out)
